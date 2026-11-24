@@ -1,0 +1,45 @@
+APP_NAME := sport-nutrition
+
+.PHONY: db-up db-down compose-up compose-up-seeded compose-down migrate-create migrate-up migrate-down migrate-version seed seed-compose api build fmt
+
+# При запуске up и up-b загружаются только данные фикстур,
+# а все предыдущие внесенные данные удаляются!!
+up:
+	docker compose up
+
+up-b:
+	docker compose up --build
+
+down:
+	docker compose down
+
+db-up:
+	docker compose up -d db
+
+migrate-create:
+	@test -n "$(name)" || (echo "usage: make migrate-create name=add_products" && exit 1)
+	migrate create -ext sql -dir migrations -seq $(name)
+
+migrate-up:
+	go run ./cmd/migrate
+
+migrate-down:
+	go run ./cmd/migrate -direction=down -steps=1
+
+migrate-version:
+	go run ./cmd/migrate -direction=version
+
+seed:
+	go run ./cmd/seed
+
+seed-compose:
+	docker compose run --rm backend ./seed
+
+api:
+	go run ./cmd/api
+
+build:
+	go build ./cmd/...
+
+fmt:
+	gofmt -w cmd internal

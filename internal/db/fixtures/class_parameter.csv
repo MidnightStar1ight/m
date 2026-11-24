@@ -1,0 +1,7 @@
+name,short_name,ei_id,parent_id,sort_order,min_value,max_value,is_required,parameter_id,product_category_id,enum_category_id
+Белок на 100г,Белок,1,,1,10.0,100.0,true,2,2,
+Белок на 100г,Белок,1,1,1,15.0,95.0,true,2,6,
+Белок на 100г,Белок,1,1,1,12.0,90.0,true,2,7,
+Вкус,Вкус,,,2,,,true,5,6,1
+Тип протеина,Тип,,,3,,,true,5,6,3
+Масса нетто,Вес,1,,4,100.0,5000.0,true,2,6,

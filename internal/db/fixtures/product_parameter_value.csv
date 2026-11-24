@@ -1,0 +1,10 @@
+int_value,float_value,string_value,date_value,class_id,value_id,product_id
+,24.0,,,,,1
+,,,,4,1,1
+,,,,5,7,1
+,900.0,,,,,1
+,22.0,,,,,2
+,,,,4,2,2
+,,,,5,7,2
+,1000.0,,,,,2
+,22.0,,,,,3

@@ -1,0 +1,6 @@
+name,short_name,ei_id,parent_id,sort_order,parameter_type
+Целое число,int,,,1,int
+Вещественное число,real,,,2,real
+Строка,str,,,3,string
+Дата,date,,,4,date
+Перечисление,enum,,,5,enum

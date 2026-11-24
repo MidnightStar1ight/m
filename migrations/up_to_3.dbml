@@ -1,0 +1,134 @@
+// ============================================================
+// Catalog schema — consolidated from corrected migrations
+// ============================================================
+
+Table ei {
+  ei_id       int          [pk, increment]
+  name        varchar(20)  [not null]
+  short_name  varchar(20)
+}
+
+Table product_categories {
+  category_id int          [pk, increment]
+  name        varchar(50)  [not null]
+  short_name  varchar(20)
+  ei_id       int
+  parent_id   int
+  sort_order  int
+
+  indexes {
+    (ei_id)     [name: 'fk_product_categories_ei']
+    (parent_id) [name: 'fk_product_categories_parent']
+  }
+}
+
+Table product {
+  product_id  int          [pk, increment]
+  name        varchar(50)  [not null]
+  short_name  varchar(20)
+  description text
+  category_id int
+}
+
+Table enum_categories {
+  category_id int          [pk, increment]
+  name        varchar(50)  [not null]
+  short_name  varchar(20)
+  ei_id       int
+  parent_id   int
+  sort_order  int
+  enum_type   varchar(20)
+}
+
+Table enum_value {
+  value_id       int          [pk, increment]
+  name           varchar(50)  [not null]
+  string_value   varchar(20)
+  image_value    text
+  int_value      int
+  float_value    float
+  sort_order     int
+  times_selected int          [default: 0]
+  category_id    int
+  ei_id          int
+}
+
+Table product__enum_value {
+  product_id int
+  value_id   int
+
+  indexes {
+    (product_id, value_id) [pk]
+  }
+}
+
+Table parameter_type {
+  parameter_id   int          [pk, increment]
+  name           varchar(50)  [not null]
+  short_name     varchar(20)
+  ei_id          int
+  parent_id      int
+  sort_order     int
+  parameter_type varchar(20)
+}
+
+Table class_parameter {
+  class_id     int          [pk, increment]
+  name         varchar(50)  [not null]
+  short_name   varchar(20)
+  ei_id        int
+  parent_id    int
+  sort_order   int
+  min_value    float
+  max_value    float
+  is_required  boolean      [not null, default: false]
+  parameter_id int
+  category_id  int
+}
+
+Table product_parameter_value {
+  parameter_id int          [pk, increment]
+  int_value    int
+  float_value  float
+  string_value varchar(50)
+  date_value   timestamptz
+  class_id     int
+  value_id     int
+  product_id   int
+}
+
+// ============================================================
+// Relationships (все FK объявлены как ON DELETE SET NULL)
+// ============================================================
+
+// --- ei ---
+Ref: product_categories.ei_id > ei.ei_id
+Ref: enum_categories.ei_id    > ei.ei_id
+Ref: enum_value.ei_id         > ei.ei_id
+Ref: parameter_type.ei_id     > ei.ei_id
+Ref: class_parameter.ei_id    > ei.ei_id
+
+// --- self-references (объявленные в миграциях) ---
+Ref: product_categories.parent_id > product_categories.category_id
+Ref: parameter_type.parent_id     > parameter_type.parameter_id
+Ref: class_parameter.parent_id    > class_parameter.class_id
+Ref: enum_categories.parent_id > enum_categories.category_id
+
+// --- product ---
+Ref: product.category_id > product_categories.category_id
+
+// --- enum_value ---
+Ref: enum_value.category_id > enum_categories.category_id
+
+// --- m:n product <-> enum_value ---
+Ref: product__enum_value.product_id > product.product_id
+Ref: product__enum_value.value_id   > enum_value.value_id
+
+// --- class_parameter ---
+Ref: class_parameter.parameter_id > parameter_type.parameter_id
+Ref: class_parameter.category_id  > product_categories.category_id
+
+// --- product_parameter_value ---
+Ref: product_parameter_value.class_id   > class_parameter.class_id
+Ref: product_parameter_value.value_id   > enum_value.value_id
+Ref: product_parameter_value.product_id > product.product_id

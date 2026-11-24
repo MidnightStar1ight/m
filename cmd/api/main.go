@@ -37,7 +37,19 @@ func main() {
 	products := catalog.NewProductRepository(pool)
 	categories := catalog.NewCategoryRepository(pool)
 	units := catalog.NewUnitRepository(pool)
-	handler := httpapi.NewHandler(products, categories, units, pool)
+	enums := catalog.NewEnumRepository(pool)
+	enumValues := catalog.NewEnumValueRepository(pool)
+	handler := httpapi.NewHandler(httpapi.Dependencies{
+		Enums:            enums,
+		EnumValues:       enumValues,
+		EnumValueLister:  enumValues,
+		Products:         products,
+		Categories:       categories,
+		CategoryProducts: products,
+		Units:            units,
+		Health:           pool,
+		Diagnostics:      categories,
+	})
 
 	server := &http.Server{
 		Addr:              cfg.HTTPAddress,

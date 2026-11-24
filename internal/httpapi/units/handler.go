@@ -1,0 +1,10 @@
+package units
+
+// Handler serves units endpoints.
+type Handler struct {
+	store Store
+}
+
+func NewHandler(store Store) *Handler {
+	return &Handler{store: store}
+}

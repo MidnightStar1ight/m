@@ -1,4 +1,4 @@
-package httpapi
+package docs
 
 import (
 	_ "embed"
@@ -8,13 +8,13 @@ import (
 //go:embed openapi.yaml
 var openAPISpec []byte
 
-func openAPISpecHandler(w http.ResponseWriter, _ *http.Request) {
+func OpenAPI(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/yaml; charset=utf-8")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(openAPISpec)
 }
 
-func swaggerUIHandler(w http.ResponseWriter, _ *http.Request) {
+func SwaggerUI(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	const page = `<!doctype html>
 <html lang="en">
@@ -36,7 +36,7 @@ func swaggerUIHandler(w http.ResponseWriter, _ *http.Request) {
         presets: [SwaggerUIBundle.presets.apis],
         layout: "BaseLayout"
       });
-    };d
+    };
   </script>
 </body>
 </html>`

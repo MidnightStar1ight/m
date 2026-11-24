@@ -2,3 +2,5 @@
 .vscode
 .dockerignore
 .env
+/coverage.out
+/coverage.html

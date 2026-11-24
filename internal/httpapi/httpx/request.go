@@ -1,4 +1,4 @@
-package httpapi
+package httpx
 
 import (
 	"fmt"
@@ -6,7 +6,7 @@ import (
 	"strconv"
 )
 
-func parseID(s string) (int32, error) {
+func ParseID(s string) (int32, error) {
 	v, err := strconv.ParseInt(s, 10, 32)
 	if err != nil || v < 1 {
 		return 0, fmt.Errorf("id must be a positive integer")
@@ -14,16 +14,16 @@ func parseID(s string) (int32, error) {
 	return int32(v), nil
 }
 
-func pathID(w http.ResponseWriter, r *http.Request) (int32, bool) {
-	id, err := parseID(r.PathValue("id"))
+func PathID(w http.ResponseWriter, r *http.Request) (int32, bool) {
+	id, err := ParseID(r.PathValue("id"))
 	if err != nil {
-		jsonError(w, http.StatusBadRequest, "invalid_id", err.Error())
+		Error(w, http.StatusBadRequest, "invalid_id", err.Error())
 		return 0, false
 	}
 	return id, true
 }
 
-func page(r *http.Request) (int, int, error) {
+func Pagination(r *http.Request) (int, int, error) {
 	limit, offset := 20, 0
 	if s := r.URL.Query().Get("limit"); s != "" {
 		value, err := strconv.Atoi(s)
@@ -36,6 +36,9 @@ func page(r *http.Request) (int, int, error) {
 		value, err := strconv.Atoi(s)
 		if err != nil || value < 1 {
 			return 0, 0, fmt.Errorf("page must be positive")
+		}
+		if value-1 > int(^uint(0)>>1)/limit {
+			return 0, 0, fmt.Errorf("page is too large")
 		}
 		offset = (value - 1) * limit
 	}

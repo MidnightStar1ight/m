@@ -29,3 +29,8 @@ type CategoryNode struct {
 	Children []*CategoryNode `json:"children,omitempty"`
 	Depth    int             `json:"depth,omitempty"`
 }
+
+type CategoryCycle struct {
+	StartID int32   `json:"start_id"`
+	Path    []int32 `json:"path"`
+}

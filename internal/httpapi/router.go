@@ -1,6 +1,9 @@
 package httpapi
 
 import (
+	"m/internal/httpapi/classparameters"
+	"m/internal/httpapi/paramtypes"
+	"m/internal/httpapi/productparametervalues"
 	"net/http"
 
 	"m/internal/httpapi/categories"
@@ -14,6 +17,10 @@ import (
 )
 
 func routes(deps Dependencies) http.Handler {
+	paramTypeHandler := paramtypes.NewHandler(deps.ParamTypes)
+	classParameterHandler := classparameters.NewHandler(deps.ClassParameters)
+	parameterValueHandler := productparametervalues.NewHandler(deps.ProductParameterValues)
+	searchHandler := products.NewSearchHandler(deps.ProductSearch)
 	enumHandler := enums.NewHandler(deps.Enums, deps.EnumValueLister)
 	enumValueHandler := enumvalues.NewHandler(deps.EnumValues)
 	productHandler := products.NewHandler(deps.Products)
@@ -22,6 +29,41 @@ func routes(deps Dependencies) http.Handler {
 	healthHandler := health.NewHandler(deps.Health)
 	diagnosticsHandler := diagnostics.NewHandler(deps.Diagnostics)
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /api/v1/param-types", paramTypeHandler.List)
+	mux.HandleFunc("POST /api/v1/param-types", paramTypeHandler.Create)
+	mux.HandleFunc("GET /api/v1/param-types/{id}", paramTypeHandler.Get)
+	mux.HandleFunc("PUT /api/v1/param-types/{id}", paramTypeHandler.Put)
+	mux.HandleFunc("PATCH /api/v1/param-types/{id}", paramTypeHandler.Patch)
+	mux.HandleFunc("DELETE /api/v1/param-types/{id}", paramTypeHandler.Delete)
+
+	mux.HandleFunc("GET /api/v1/param-types/tree", paramTypeHandler.Tree)
+	mux.HandleFunc("GET /api/v1/param-types/{id}/ancestors", paramTypeHandler.Ancestors)
+	mux.HandleFunc("GET /api/v1/param-types/{id}/descendants", paramTypeHandler.Descendants)
+
+	mux.HandleFunc("GET /api/v1/class-parameters", classParameterHandler.List)
+	mux.HandleFunc("POST /api/v1/class-parameters", classParameterHandler.Create)
+	mux.HandleFunc("GET /api/v1/class-parameters/{id}", classParameterHandler.Get)
+	mux.HandleFunc("PUT /api/v1/class-parameters/{id}", classParameterHandler.Put)
+	mux.HandleFunc("PATCH /api/v1/class-parameters/{id}", classParameterHandler.Patch)
+	mux.HandleFunc("DELETE /api/v1/class-parameters/{id}", classParameterHandler.Delete)
+
+	mux.HandleFunc("GET /api/v1/class-parameters/tree", classParameterHandler.Tree)
+	mux.HandleFunc("GET /api/v1/class-parameters/{id}/ancestors", classParameterHandler.Ancestors)
+	mux.HandleFunc("GET /api/v1/class-parameters/{id}/descendants", classParameterHandler.Descendants)
+
+	mux.HandleFunc("GET /api/v1/product-parameter-values", parameterValueHandler.List)
+	mux.HandleFunc("POST /api/v1/product-parameter-values", parameterValueHandler.Create)
+	mux.HandleFunc("GET /api/v1/product-parameter-values/{id}", parameterValueHandler.Get)
+	mux.HandleFunc("PUT /api/v1/product-parameter-values/{id}", parameterValueHandler.Put)
+	mux.HandleFunc("PATCH /api/v1/product-parameter-values/{id}", parameterValueHandler.Patch)
+	mux.HandleFunc("DELETE /api/v1/product-parameter-values/{id}", parameterValueHandler.Delete)
+
+	mux.HandleFunc("GET /api/v1/categories/{id}/class-parameters", classParameterHandler.ForCategory)
+
+	mux.HandleFunc("GET /api/v1/products/{id}/parameter-values", parameterValueHandler.ForProduct)
+	mux.HandleFunc("PUT /api/v1/products/{id}/parameter-values", parameterValueHandler.Replace)
+	mux.HandleFunc("POST /api/v1/products/search", searchHandler.Search)
+
 	mux.HandleFunc("GET /openapi.yaml", docs.OpenAPI)
 	mux.HandleFunc("GET /swagger/", docs.SwaggerUI)
 	mux.HandleFunc("GET /health", healthHandler.Health)
@@ -33,12 +75,14 @@ func routes(deps Dependencies) http.Handler {
 	mux.HandleFunc("PUT /api/v1/enums/{id}", enumHandler.Put)
 	mux.HandleFunc("PATCH /api/v1/enums/{id}", enumHandler.Patch)
 	mux.HandleFunc("DELETE /api/v1/enums/{id}", enumHandler.Delete)
+
 	mux.HandleFunc("GET /api/v1/enum-values", enumValueHandler.List)
 	mux.HandleFunc("POST /api/v1/enum-values", enumValueHandler.Create)
 	mux.HandleFunc("GET /api/v1/enum-values/{id}", enumValueHandler.Get)
 	mux.HandleFunc("PUT /api/v1/enum-values/{id}", enumValueHandler.Put)
 	mux.HandleFunc("PATCH /api/v1/enum-values/{id}", enumValueHandler.Patch)
 	mux.HandleFunc("DELETE /api/v1/enum-values/{id}", enumValueHandler.Delete)
+
 	mux.HandleFunc("GET /api/v1/enums/tree", enumHandler.Tree)
 	mux.HandleFunc("GET /api/v1/enums/{id}/ancestors", enumHandler.Ancestors)
 	mux.HandleFunc("GET /api/v1/enums/{id}/descendants", enumHandler.Descendants)
@@ -57,6 +101,7 @@ func routes(deps Dependencies) http.Handler {
 	mux.HandleFunc("PUT /api/v1/categories/{id}", categoryHandler.Put)
 	mux.HandleFunc("PATCH /api/v1/categories/{id}", categoryHandler.Patch)
 	mux.HandleFunc("DELETE /api/v1/categories/{id}", categoryHandler.Delete)
+
 	mux.HandleFunc("GET /api/v1/categories/{id}/descendants", categoryHandler.Descendants)
 	mux.HandleFunc("GET /api/v1/categories/{id}/ancestors", categoryHandler.Ancestors)
 	mux.HandleFunc("GET /api/v1/categories/{id}/products", categoryHandler.Products)

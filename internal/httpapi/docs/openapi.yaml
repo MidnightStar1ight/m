@@ -2,7 +2,7 @@ openapi: 3.0.3
 info:
   title: Sport Nutrition API
   version: 1.0.0
-  description: API for products, categories, units, enums and enum values.
+  description: API for products, categories, units, enums, parameter definitions and product parameter values.
 servers:
   - url: /
 tags:
@@ -12,6 +12,9 @@ tags:
   - name: Units
   - name: Enums
   - name: EnumValues
+  - name: ParamTypes
+  - name: ClassParameters
+  - name: ProductParameterValues
 paths:
   /health:
     get:
@@ -655,6 +658,750 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '500': { $ref: '#/components/responses/InternalServerError' }
+  /api/v1/param-types:
+    get:
+      tags:
+        - ParamTypes
+      operationId: listParamTypes
+      summary: List param-types
+      description: Sorted by sort_order (nulls last), then id. No automatic inheritance.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ParamType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+        - ParamTypes
+      operationId: createParamType
+      summary: Create param-types
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParamTypeInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParamType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/param-types/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - ParamTypes
+      operationId: getParamType
+      summary: Get param-types
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParamType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - ParamTypes
+      operationId: replaceParamType
+      summary: Replace param-types
+      description: Replaces all writable fields. Omitted optional fields are cleared/reset. ID comes from the path.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParamTypeInput'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParamType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    patch:
+      tags:
+        - ParamTypes
+      operationId: patchParamType
+      summary: Partially update param-types
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ParamTypePatch'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ParamType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - ParamTypes
+      operationId: deleteParamType
+      summary: Delete param-types
+      description: >-
+        Returns 409 when children or dependent records exist. This restriction is enforced by the API; database
+        schema is unchanged.
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/param-types/tree:
+    get:
+      tags:
+        - ParamTypes
+      operationId: getParamTypeTree
+      summary: Get hierarchy
+      description: Roots have depth 1. Hierarchy does not imply category parameter inheritance. Legacy cycles return 409.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ParamTypeNode'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/param-types/{id}/ancestors:
+    get:
+      tags:
+        - ParamTypes
+      operationId: getParamTypeAncestors
+      summary: Get ancestors
+      description: Excludes the requested node; ordered by distance, sort_order and id. Missing node returns 404.
+      parameters:
+        - $ref: '#/components/parameters/ID'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ParamType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/param-types/{id}/descendants:
+    get:
+      tags:
+        - ParamTypes
+      operationId: getParamTypeDescendants
+      summary: Get descendants
+      description: Excludes the requested node; ordered by distance, sort_order and id. Missing node returns 404.
+      parameters:
+        - $ref: '#/components/parameters/ID'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ParamType'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/class-parameters:
+    get:
+      tags:
+        - ClassParameters
+      operationId: listClassParameters
+      summary: List class-parameters
+      description: Sorted by sort_order (nulls last), then id. No automatic inheritance.
+      parameters:
+        - name: category_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: parameter_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: is_required
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassParameterPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+        - ClassParameters
+      operationId: createClassParameter
+      summary: Create class-parameters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassParameterInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassParameter'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/class-parameters/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - ClassParameters
+      operationId: getClassParameter
+      summary: Get class-parameters
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassParameter'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - ClassParameters
+      operationId: replaceClassParameter
+      summary: Replace class-parameters
+      description: Replaces all writable fields. Omitted optional fields are cleared/reset. ID comes from the path.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassParameterInput'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassParameter'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    patch:
+      tags:
+        - ClassParameters
+      operationId: patchClassParameter
+      summary: Partially update class-parameters
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClassParameterPatch'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassParameter'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - ClassParameters
+      operationId: deleteClassParameter
+      summary: Delete class-parameters
+      description: >-
+        Returns 409 when children or dependent records exist. This restriction is enforced by the API; database
+        schema is unchanged.
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/class-parameters/tree:
+    get:
+      tags:
+        - ClassParameters
+      operationId: getClassParameterTree
+      summary: Get hierarchy
+      description: Roots have depth 1. Hierarchy does not imply category parameter inheritance. Legacy cycles return 409.
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClassParameterNode'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/class-parameters/{id}/ancestors:
+    get:
+      tags:
+        - ClassParameters
+      operationId: getClassParameterAncestors
+      summary: Get ancestors
+      description: Excludes the requested node; ordered by distance, sort_order and id. Missing node returns 404.
+      parameters:
+        - $ref: '#/components/parameters/ID'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClassParameter'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/class-parameters/{id}/descendants:
+    get:
+      tags:
+        - ClassParameters
+      operationId: getClassParameterDescendants
+      summary: Get descendants
+      description: Excludes the requested node; ordered by distance, sort_order and id. Missing node returns 404.
+      parameters:
+        - $ref: '#/components/parameters/ID'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ClassParameter'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/product-parameter-values:
+    get:
+      tags:
+        - ProductParameterValues
+      operationId: listProductParameterValues
+      summary: List product-parameter-values
+      description: Includes legacy unassigned rows. Sorted by id.
+      parameters:
+        - name: product_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: class_parameter_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductParameterValuePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    post:
+      tags:
+        - ProductParameterValues
+      operationId: createProductParameterValue
+      summary: Create product-parameter-values
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductParameterValueInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductParameterValue'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/product-parameter-values/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - ProductParameterValues
+      operationId: getProductParameterValue
+      summary: Get product-parameter-values
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductParameterValue'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - ProductParameterValues
+      operationId: replaceProductParameterValue
+      summary: Replace product-parameter-values
+      description: Replaces all writable fields. Omitted optional fields are cleared/reset. ID comes from the path.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductParameterValueInput'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductParameterValue'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    patch:
+      tags:
+        - ProductParameterValues
+      operationId: patchProductParameterValue
+      summary: Partially update product-parameter-values
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductParameterValuePatch'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductParameterValue'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    delete:
+      tags:
+        - ProductParameterValues
+      operationId: deleteProductParameterValue
+      summary: Delete product-parameter-values
+      description: Deletes this value only; required-set completeness is checked during full replacement.
+      responses:
+        '204':
+          description: Deleted
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/categories/{id}/class-parameters:
+    get:
+      tags:
+        - ClassParameters
+      operationId: getCategoryClassParameters
+      summary: List direct category parameters
+      description: Exact category only. include_inherited is not supported. Missing category returns 404.
+      parameters:
+        - $ref: '#/components/parameters/ID'
+        - name: parameter_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: is_required
+          in: query
+          schema:
+            type: boolean
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClassParameterPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/products/{id}/parameter-values:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - ProductParameterValues
+      operationId: getProductParameterValues
+      summary: List a product's values
+      description: Includes legacy rows with no class reference. Missing product returns 404.
+      parameters:
+        - name: class_parameter_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductParameterValuePage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - ProductParameterValues
+      operationId: replaceProductParameterValues
+      summary: Atomically replace all product values
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReplaceParameterValuesInput'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProductParameterValue'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/products/search:
+    post:
+      tags:
+        - Products
+      operationId: searchProductsByParameters
+      summary: Search products by parameters
+      description: >-
+        Filters combine with AND; values inside in combine with OR. Missing parameters do not match. Legacy rows
+        with class_id=NULL never satisfy parameter filters. include_descendants applies only to product
+        categories and requires category_id. No parameter inheritance. Each product appears once, sorted by id;
+        total is calculated after filtering and before pagination. This POST is read-only.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProductSearchInput'
+      responses:
+        '200':
+          description: Successful response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProductPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
 components:
   parameters:
     EnumIDFilter:
@@ -707,6 +1454,749 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
   schemas:
+    ParamTypeInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - parameter_type
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: \S
+        short_name:
+          type: string
+          maxLength: 20
+          nullable: true
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        sort_order:
+          type: integer
+          format: int32
+          nullable: true
+        parameter_type:
+          type: string
+          enum:
+            - int
+            - real
+            - string
+            - date
+            - enum
+      description: Types are int, real, string, date, enum. Parent links form a hierarchy only; no automatic inheritance.
+      example:
+        name: Real number
+        parameter_type: real
+    ParamTypePatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: \S
+        short_name:
+          type: string
+          maxLength: 20
+          nullable: true
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        sort_order:
+          type: integer
+          format: int32
+          nullable: true
+        parameter_type:
+          type: string
+          enum:
+            - int
+            - real
+            - string
+            - date
+            - enum
+      minProperties: 1
+      description: >-
+        Omitted fields remain unchanged; null clears nullable fields. The merged record is validated. At least one
+        field is required.
+      example:
+        short_name: null
+    ParamType:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+          readOnly: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: \S
+        short_name:
+          type: string
+          maxLength: 20
+          nullable: true
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        sort_order:
+          type: integer
+          format: int32
+          nullable: true
+        parameter_type:
+          type: string
+          description: Legacy records with no type return an empty string.
+    ParamTypeNode:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - children
+        - depth
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: \S
+        short_name:
+          type: string
+          maxLength: 20
+          nullable: true
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        sort_order:
+          type: integer
+          format: int32
+          nullable: true
+        parameter_type:
+          type: string
+          description: Legacy records with no type return an empty string.
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/ParamTypeNode'
+        depth:
+          type: integer
+          minimum: 1
+    ClassParameterInput:
+      type: object
+      additionalProperties: false
+      required:
+        - name
+        - parameter_id
+        - category_id
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: \S
+        short_name:
+          type: string
+          maxLength: 20
+          nullable: true
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        sort_order:
+          type: integer
+          format: int32
+          nullable: true
+        min_value:
+          type: number
+          format: double
+          nullable: true
+        max_value:
+          type: number
+          format: double
+          nullable: true
+        is_required:
+          type: boolean
+          default: false
+        parameter_id:
+          type: integer
+          format: int32
+          minimum: 1
+        category_id:
+          type: integer
+          format: int32
+          minimum: 1
+        enum_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+      description: >-
+        parameter_id references parameter_type.parameter_id. Category must match the product's exact category. No
+        inherited parameters. enum_id is required only for enum types. Numeric bounds must be finite with
+        min_value <= max_value. Changes to type, category, unit, enum or bounds of a populated definition return
+        409.
+      example:
+        name: Protein
+        parameter_id: 2
+        category_id: 6
+        min_value: 0
+        max_value: 100
+        is_required: true
+    ClassParameterPatch:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: \S
+        short_name:
+          type: string
+          maxLength: 20
+          nullable: true
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        sort_order:
+          type: integer
+          format: int32
+          nullable: true
+        min_value:
+          type: number
+          format: double
+          nullable: true
+        max_value:
+          type: number
+          format: double
+          nullable: true
+        is_required:
+          type: boolean
+          default: false
+        parameter_id:
+          type: integer
+          format: int32
+          minimum: 1
+        category_id:
+          type: integer
+          format: int32
+          minimum: 1
+        enum_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+      minProperties: 1
+      description: >-
+        Omitted fields remain unchanged; null clears nullable fields. The merged record is validated. At least one
+        field is required.
+      example:
+        short_name: null
+    ClassParameter:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+          readOnly: true
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: \S
+        short_name:
+          type: string
+          maxLength: 20
+          nullable: true
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        sort_order:
+          type: integer
+          format: int32
+          nullable: true
+        min_value:
+          type: number
+          format: double
+          nullable: true
+        max_value:
+          type: number
+          format: double
+          nullable: true
+        is_required:
+          type: boolean
+          default: false
+        parameter_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        category_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        enum_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+    ClassParameterNode:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - children
+        - depth
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 50
+          pattern: \S
+        short_name:
+          type: string
+          maxLength: 20
+          nullable: true
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        sort_order:
+          type: integer
+          format: int32
+          nullable: true
+        min_value:
+          type: number
+          format: double
+          nullable: true
+        max_value:
+          type: number
+          format: double
+          nullable: true
+        is_required:
+          type: boolean
+          default: false
+        parameter_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        category_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        enum_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassParameterNode'
+        depth:
+          type: integer
+          minimum: 1
+    ClassParameterPage:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassParameter'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    ProductParameterValueInput:
+      type: object
+      additionalProperties: false
+      required:
+        - product_id
+        - class_parameter_id
+      properties:
+        product_id:
+          type: integer
+          format: int32
+          minimum: 1
+        class_parameter_id:
+          type: integer
+          format: int32
+          minimum: 1
+        enum_value_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        int_value:
+          type: integer
+          format: int32
+          nullable: true
+        float_value:
+          type: number
+          format: double
+          nullable: true
+        string_value:
+          type: string
+          maxLength: 50
+          nullable: true
+        date_value:
+          type: string
+          format: date-time
+          nullable: true
+      description: >-
+        Exactly one value field must be non-null and match the definition's type, numeric bounds and enum.
+        Duplicate (product_id, class_parameter_id) returns 409. Missing class references in legacy rows are
+        readable; new writes require valid links. Required-set completeness is checked only by atomic replacement.
+      example:
+        product_id: 1
+        class_parameter_id: 2
+        float_value: 24
+    ProductParameterValuePatch:
+      type: object
+      additionalProperties: false
+      properties:
+        product_id:
+          type: integer
+          format: int32
+          minimum: 1
+        class_parameter_id:
+          type: integer
+          format: int32
+          minimum: 1
+        enum_value_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        int_value:
+          type: integer
+          format: int32
+          nullable: true
+        float_value:
+          type: number
+          format: double
+          nullable: true
+        string_value:
+          type: string
+          maxLength: 50
+          nullable: true
+        date_value:
+          type: string
+          format: date-time
+          nullable: true
+      minProperties: 1
+      description: >-
+        Omitted fields remain unchanged; null clears nullable fields. The merged record is validated. At least one
+        field is required.
+      example:
+        float_value: 25
+    ProductParameterValue:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+          readOnly: true
+        product_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        class_parameter_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        enum_value_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        int_value:
+          type: integer
+          format: int32
+          nullable: true
+        float_value:
+          type: number
+          format: double
+          nullable: true
+        string_value:
+          type: string
+          maxLength: 50
+          nullable: true
+        date_value:
+          type: string
+          format: date-time
+          nullable: true
+      description: Legacy unassigned rows can have null product_id or class_parameter_id.
+    ParameterValueData:
+      type: object
+      additionalProperties: false
+      required:
+        - class_parameter_id
+      properties:
+        class_parameter_id:
+          type: integer
+          format: int32
+          minimum: 1
+        enum_value_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        int_value:
+          type: integer
+          format: int32
+          nullable: true
+        float_value:
+          type: number
+          format: double
+          nullable: true
+        string_value:
+          type: string
+          maxLength: 50
+          nullable: true
+        date_value:
+          type: string
+          format: date-time
+          nullable: true
+    ProductParameterValuePage:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - pagination
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductParameterValue'
+        pagination:
+          $ref: '#/components/schemas/Pagination'
+    ReplaceParameterValuesInput:
+      type: object
+      additionalProperties: false
+      required:
+        - values
+      properties:
+        values:
+          type: array
+          maxItems: 100
+          items:
+            $ref: '#/components/schemas/ParameterValueData'
+      description: >-
+        Atomically replaces every value for the product, including legacy unassigned rows. The result must contain
+        all required parameters of the exact category. No inheritance. Duplicate class IDs or invalid values
+        reject the whole request and preserve old rows. Successful replacement assigns new value IDs.
+      example:
+        values:
+          - class_parameter_id: 2
+            float_value: 24
+    ProductParameterFilter:
+      oneOf:
+        - type: object
+          additionalProperties: false
+          required:
+            - class_parameter_id
+            - op
+            - value
+          properties:
+            class_parameter_id:
+              type: integer
+              format: int32
+              minimum: 1
+            op:
+              type: string
+              enum:
+                - eq
+                - gt
+                - gte
+                - lt
+                - lte
+                - contains
+            value:
+              oneOf:
+                - type: number
+                - type: string
+        - type: object
+          additionalProperties: false
+          required:
+            - class_parameter_id
+            - op
+            - min
+            - max
+          properties:
+            class_parameter_id:
+              type: integer
+              format: int32
+              minimum: 1
+            op:
+              type: string
+              enum:
+                - between
+            min:
+              oneOf:
+                - type: number
+                - type: string
+            max:
+              oneOf:
+                - type: number
+                - type: string
+        - type: object
+          additionalProperties: false
+          required:
+            - class_parameter_id
+            - op
+            - values
+          properties:
+            class_parameter_id:
+              type: integer
+              format: int32
+              minimum: 1
+            op:
+              type: string
+              enum:
+                - in
+            values:
+              type: array
+              minItems: 1
+              maxItems: 100
+              items:
+                type: integer
+                format: int32
+                minimum: 1
+      description: >-
+        Exact definition ID. Numeric/date: eq/gt/gte/lt/lte/between (inclusive). String: eq (case-sensitive),
+        contains (case-insensitive literal substring). Enum: eq/in using permitted enum-value IDs. Dates use
+        RFC3339 with timezone. Unknown parameters, wrong types/operators and invalid ranges return 400.
+    ProductSearchInput:
+      type: object
+      additionalProperties: false
+      properties:
+        category_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        include_descendants:
+          type: boolean
+          default: false
+        search:
+          type: string
+        filters:
+          type: array
+          maxItems: 32
+          items:
+            $ref: '#/components/schemas/ProductParameterFilter'
+        page:
+          type: integer
+          minimum: 1
+          default: 1
+        limit:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      description: >-
+        Filters combine with AND; values inside in combine with OR. Missing parameters do not match. Legacy rows
+        with class_id=NULL never satisfy parameter filters. include_descendants applies only to product categories
+        and requires category_id. No parameter inheritance. Each product appears once, sorted by id; total is
+        calculated after filtering and before pagination.
+      example:
+        category_id: 6
+        include_descendants: true
+        filters:
+          - class_parameter_id: 2
+            op: gte
+            value: 20
+          - class_parameter_id: 4
+            op: in
+            values:
+              - 1
+              - 2
+        page: 1
+        limit: 20
     EnumInput:
       type: object
       example: { name: Flavor, enum_type: string }

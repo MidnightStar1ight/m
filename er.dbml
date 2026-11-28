@@ -1,0 +1,333 @@
+// Действующая схема 001–005 + минимальный модуль ХО/СХД: шесть новых таблиц.
+// Это проект модели, а не миграция. EXISTING = уже существует; NEW = предлагается.
+// increment обозначает identity; в SQL сохраняем GENERATED ALWAYS AS IDENTITY.
+// DBML не отражает DEFERRABLE, частичные индексы и межтабличные проверки полностью.
+// Ограничения в Note необходимо учитывать при написании будущей миграции.
+
+Project sport_nutrition_lab4 {
+  database_type: 'PostgreSQL'
+  Note: '''
+    Согласованный объём: 9 существующих таблиц каталога и 6 новых таблиц:
+    ho_categories, ho, shd_categories, shd, ho_class_role, ho_role_assignment.
+    Названия классификаторов и ключей соответствуют стилю существующего каталога:
+    category_id, ho_id, shd_id, role_id. PK назначения составной: (ho_id, role_id).
+
+    Классификаторы ХО и СХД содержат идентификатор, название и родителя.
+    У ХО — идентификатор, категория, название и дата; у СХД — идентификатор,
+    категория и название. Роль определяется непосредственно внутри категории ХО.
+    Отдельного глобального справочника ролей нет. Один СХД может участвовать
+    в нескольких ХО и исполнять разные роли одной ХО. На одну роль одной ХО
+    назначается не более одного СХД; пустые назначения допустимы.
+
+    Иерархии служат классификации; роли от родителей автоматически не наследуются.
+    По умолчанию поиск возвращает ХО точной категории; подклассы — по явному запросу.
+    Иерархии самих организаций/подразделений нет: parent_id есть только у категорий.
+    Порядок отображения определяется запросом, отдельные sort_order не хранятся.
+    Обязательность ролей и проверка полноты исключены из минимального объёма.
+
+    Будущая реализация сокращённых процедур:
+    INS_HO_CLASS создаёт категорию; ADD_ROLE_TO_HO_CLASS добавляет роль в категорию.
+    INS_HO принимает категорию, название и дату, создаёт ХО и по одному пустому
+    назначению для каждой роли её категории. SET_HO_ACTOR заполняет/очищает назначение.
+    FIND_HO_BY_CLASS возвращает ХО с ролями и назначенными СХД.
+    Номер, сумма и валюта ХО удалены: это согласованное сокращение исходного задания,
+    а не полное сохранение исходной сигнатуры INS_HO.
+    Складских эффектов, позиций, документов, упаковок, цен, партий, оплат,
+    динамических параметров, статусов и проведения ХО в этом этапе нет.
+    ADD_PARAM_TO_HO_CLASS, WRITE_HO_PAR, ADD_HO_POSITION не входят в реализацию.
+
+    Составные FK назначений исключают роль чужой категории.
+    SQL-процедуры/триггеры должны проверять длинные циклы классификаторов
+    и создавать назначения атомарно с ХО. Добавление/удаление ролей после создания
+    первой ХО категории запрещается: для другого набора ролей нужна новая категория.
+    Переименования разрешены. Категория существующей ХО и категория роли не меняются.
+    Изменение набора ролей и создание ХО синхронизируются блокировкой строки
+    ho_categories в одной транзакции.
+    Удаление ХО каскадно удаляет назначения; удаление назначенного СХД запрещено,
+    пока назначения не очищены. Используемые категории и роли защищены RESTRICT.
+    Существующий каталог не меняется. Прямых связей с ним пока нет:
+    товары и параметры исключены из согласованного объёма.
+    DBML-export не заменяет ручную миграцию.
+  '''
+}
+
+// ============================================================================
+// EXISTING: состояние таблиц после 001–005 (без новых столбцов).
+// ============================================================================
+
+Table ei {
+  ei_id int [pk, increment]
+  name varchar(20) [not null]
+  short_name varchar(20)
+  Note: 'EXISTING / 001. Единицы измерения.'
+}
+
+Table product_categories {
+  category_id int [pk, increment]
+  name varchar(50) [not null]
+  short_name varchar(20)
+  ei_id int
+  parent_id int
+  sort_order int
+  indexes {
+    (`COALESCE(parent_id, 0)`, `lower(name)`) [unique, name: 'product_categories_name_parent_uq']
+  }
+  Note: '''EXISTING / 001, 002, 004. Дополнительно уже существует частичный UNIQUE
+    product_categories_short_name_parent_uq: (COALESCE(parent_id,0),lower(short_name))
+    WHERE short_name IS NOT NULL. FK единицы и родителя DEFERRABLE INITIALLY IMMEDIATE.'''
+}
+
+Table product {
+  product_id int [pk, increment]
+  name varchar(50) [not null]
+  short_name varchar(20)
+  description text
+  category_id int
+  Note: 'EXISTING / 001. FK категории DEFERRABLE INITIALLY IMMEDIATE.'
+}
+
+Table enum_categories {
+  category_id int [pk, increment]
+  name varchar(50) [not null]
+  short_name varchar(20)
+  ei_id int
+  parent_id int
+  sort_order int
+  enum_type varchar(20)
+  checks {
+    `enum_type IN ('string', 'integer', 'float', 'image')` [name: 'enum_categories_type_check']
+  }
+  indexes {
+    parent_id [name: 'enum_categories_parent_idx']
+  }
+  Note: 'EXISTING / 002, 005. Оба FK DEFERRABLE INITIALLY IMMEDIATE.'
+}
+
+Table enum_value {
+  value_id int [pk, increment]
+  name varchar(50) [not null]
+  string_value varchar(20)
+  image_value text
+  int_value int
+  float_value float
+  sort_order int
+  times_selected int [default: 0]
+  category_id int
+  ei_id int
+  indexes {
+    (category_id, sort_order, value_id) [name: 'enum_value_category_sort_idx']
+  }
+  Note: 'EXISTING / 002, 005. Оба FK DEFERRABLE INITIALLY IMMEDIATE.'
+}
+
+Table product__enum_value {
+  product_id int [not null]
+  value_id int [not null]
+  indexes {
+    (product_id, value_id) [pk]
+  }
+  Note: 'EXISTING / 002, 004, 005. NOT NULL следует из составного PK.'
+}
+
+Table parameter_type {
+  parameter_id int [pk, increment]
+  name varchar(50) [not null]
+  short_name varchar(20)
+  ei_id int
+  parent_id int
+  sort_order int
+  parameter_type varchar(20)
+  Note: '''EXISTING / 003. Текущий API использует int, real, string, date, enum;
+    CHECK на этот список в миграциях отсутствует. FK DEFERRABLE INITIALLY IMMEDIATE.
+    Параметры ХО в текущий сокращённый этап не входят.'''
+}
+
+Table class_parameter {
+  class_id int [pk, increment]
+  name varchar(50) [not null]
+  short_name varchar(20)
+  ei_id int
+  parent_id int
+  sort_order int
+  min_value float
+  max_value float
+  is_required boolean [not null, default: false]
+  parameter_id int
+  product_category_id int
+  enum_category_id int
+  Note: '''EXISTING / 003, 005. Параметры товарной категории, не класса ХО.
+    parameter_id ссылается на parameter_type; имя сохранено.
+    Все FK DEFERRABLE INITIALLY IMMEDIATE.'''
+}
+
+Table product_parameter_value {
+  parameter_id int [pk, increment]
+  int_value int
+  float_value float
+  string_value varchar(50)
+  date_value timestamptz
+  class_id int
+  value_id int
+  product_id int
+  Note: '''EXISTING / 003–005. parameter_id здесь собственный PK значения.
+    class_id остаётся nullable; существующие данные не исправляются этой моделью.'''
+}
+
+Ref: product_categories.ei_id > ei.ei_id [delete: set null]
+Ref: product_categories.parent_id > product_categories.category_id [delete: set null]
+Ref: product.category_id > product_categories.category_id [delete: set null]
+Ref: enum_categories.ei_id > ei.ei_id [delete: set null]
+Ref: enum_categories.parent_id > enum_categories.category_id [delete: restrict]
+Ref: enum_value.ei_id > ei.ei_id [delete: set null]
+Ref: enum_value.category_id > enum_categories.category_id [delete: restrict]
+Ref: product__enum_value.product_id > product.product_id [delete: cascade]
+Ref: product__enum_value.value_id > enum_value.value_id [delete: restrict]
+Ref: parameter_type.ei_id > ei.ei_id [delete: set null]
+Ref: parameter_type.parent_id > parameter_type.parameter_id [delete: set null]
+Ref: class_parameter.parent_id > class_parameter.class_id [delete: set null]
+Ref: class_parameter.parameter_id > parameter_type.parameter_id [delete: set null]
+Ref: class_parameter.product_category_id > product_categories.category_id [delete: set null]
+Ref: class_parameter.enum_category_id > enum_categories.category_id [delete: restrict]
+Ref: class_parameter.ei_id > ei.ei_id [delete: set null]
+Ref: product_parameter_value.class_id > class_parameter.class_id [delete: cascade]
+Ref: product_parameter_value.value_id > enum_value.value_id [delete: restrict]
+Ref: product_parameter_value.product_id > product.product_id [delete: cascade]
+
+// ============================================================================
+// NEW: классификатор и экземпляры хозяйственных операций.
+// ============================================================================
+
+Table ho_categories {
+  category_id int [pk, increment]
+  name varchar(100) [not null]
+  parent_id int
+  checks {
+    `parent_id IS NULL OR parent_id <> category_id`
+  }
+  indexes {
+    parent_id
+  }
+  Note: '''NEW. Классификатор ХО: поступление, отгрузка, списание и т.д.
+    SQL запрещает циклы любой длины. Роли задаются для конкретной категории,
+    родительские роли автоматически не добавляются.'''
+}
+
+Table ho {
+  ho_id int [pk, increment]
+  category_id int [not null]
+  name varchar(100) [not null]
+  operation_date timestamptz [not null]
+  indexes {
+    (ho_id, category_id) [unique]
+    (category_id, operation_date, ho_id)
+  }
+  Note: '''NEW. Конкретная хозяйственная операция с названием и датой.
+    Создание ХО и пустых назначений её ролей выполняется одной транзакцией.
+    Сумма, валюта, номер, дата создания и статусы не входят в минимальную модель.'''
+}
+
+// ============================================================================
+// NEW: классификатор и субъекты хозяйственной деятельности.
+// ============================================================================
+
+Table shd_categories {
+  category_id int [pk, increment]
+  name varchar(100) [not null]
+  parent_id int
+  checks {
+    `parent_id IS NULL OR parent_id <> category_id`
+  }
+  indexes {
+    parent_id
+  }
+  Note: '''NEW. Классификатор СХД: организация, ИП, подразделение и т.д.
+    SQL запрещает циклы любой длины. Категория СХД не задаёт его роль в ХО.'''
+}
+
+Table shd {
+  shd_id int [pk, increment]
+  category_id int [not null]
+  name varchar(200) [not null]
+  indexes {
+    category_id
+  }
+  Note: '''NEW. Конкретный СХД. Один участник может исполнять разные роли
+    в одной или нескольких ХО. Реквизиты и иерархия самих СХД не хранятся.
+    Эта таблица может использоваться будущими заказами и рабочими центрами.'''
+}
+
+// ============================================================================
+// NEW: роли категории ХО и назначения участников.
+// ============================================================================
+
+Table ho_class_role {
+  role_id int [pk, increment]
+  category_id int [not null]
+  name varchar(100) [not null]
+  indexes {
+    (category_id, name) [unique]
+    (role_id, category_id) [unique]
+  }
+  Note: '''NEW. Роль категории ХО: отправитель, получатель, плательщик и т.д.
+    Название уникально внутри категории (точное сравнение), но может повторяться
+    в разных категориях. Для связи используется role_id, а не текст названия.
+    Любую роль может занимать любой СХД независимо от его категории.
+    Коды, описания, порядок сортировки и обязательность ролей не хранятся.'''
+}
+
+Table ho_role_assignment {
+  ho_id int [not null]
+  category_id int [not null]
+  role_id int [not null]
+  shd_id int
+  indexes {
+    (ho_id, role_id) [pk]
+    (role_id, category_id)
+    shd_id
+  }
+  Note: '''NEW. Назначение участника: одна строка на роль конкретной ХО.
+    NULL в shd_id означает, что участник ещё не назначен.
+    PK (ho_id, role_id) исключает два назначения на одну роль.
+    Один shd_id может повторяться в разных ролях.
+    category_id — категория ХО (не СХД); два составных FK связывают её с операцией
+    и ролью, исключая назначение роли чужой категории.
+    При создании ХО формируются пустые назначения всех её ролей.
+    Очистка меняет shd_id на NULL; строки удаляются вместе с ХО.'''
+}
+
+Ref: ho_categories.parent_id > ho_categories.category_id [delete: restrict]
+Ref: ho.category_id > ho_categories.category_id [delete: restrict]
+Ref: shd_categories.parent_id > shd_categories.category_id [delete: restrict]
+Ref: shd.category_id > shd_categories.category_id [delete: restrict]
+Ref: ho_class_role.category_id > ho_categories.category_id [delete: restrict]
+Ref: ho_role_assignment.(ho_id, category_id) > ho.(ho_id, category_id) [delete: cascade]
+Ref: ho_role_assignment.(role_id, category_id) > ho_class_role.(role_id, category_id) [delete: restrict]
+Ref: ho_role_assignment.shd_id > shd.shd_id [delete: restrict]
+
+// Цвета отделяют существующий каталог от шести новых таблиц.
+TableGroup existing_catalog [color: #8D969F] {
+  ei
+  product_categories
+  product
+  enum_categories
+  enum_value
+  product__enum_value
+  parameter_type
+  class_parameter
+  product_parameter_value
+}
+
+TableGroup economic_operations [color: #477DB3] {
+  ho_categories
+  ho
+}
+
+TableGroup business_entities [color: #8965AD] {
+  shd_categories
+  shd
+}
+
+TableGroup operation_roles [color: #359B86] {
+  ho_class_role
+  ho_role_assignment
+}

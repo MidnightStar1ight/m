@@ -14,6 +14,7 @@ import (
 	"m/internal/config"
 	"m/internal/database"
 	"m/internal/httpapi"
+	"m/internal/operations"
 )
 
 func main() {
@@ -40,6 +41,11 @@ func main() {
 	enums := catalog.NewEnumRepository(pool)
 	enumValues := catalog.NewEnumValueRepository(pool)
 	handler := httpapi.NewHandler(httpapi.Dependencies{
+		HO:                     operations.NewHORepository(pool),
+		SHD:                    operations.NewSHDRepository(pool),
+		HOCategories:           operations.NewHOCategoryRepository(pool),
+		SHDCategories:          operations.NewSHDCategoryRepository(pool),
+		HOClassRoles:           operations.NewRoleRepository(pool),
 		ParamTypes:             catalog.NewParamTypeRepository(pool),
 		ClassParameters:        catalog.NewClassParameterRepository(pool),
 		ProductParameterValues: catalog.NewProductParameterValueRepository(pool),

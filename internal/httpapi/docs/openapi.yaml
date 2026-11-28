@@ -2,10 +2,15 @@ openapi: 3.0.3
 info:
   title: Sport Nutrition API
   version: 1.0.0
-  description: API for products, categories, units, enums, parameter definitions and product parameter values.
+  description: API for the sports nutrition catalog, business operations (HO) and economic actors (SHD).
 servers:
   - url: /
 tags:
+  - name: HOCategories
+  - name: SHDCategories
+  - name: HO
+  - name: SHD
+  - name: HOClassRoles
   - name: Health
   - name: Products
   - name: Categories
@@ -16,6 +21,1255 @@ tags:
   - name: ClassParameters
   - name: ProductParameterValues
 paths:
+  "/api/v1/ho-categories":
+    "get":
+      "tags":
+        - "HOCategories"
+      "summary": "List HO category records"
+      "description": "All records ordered by ID."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "post":
+      "tags":
+        - "HOCategories"
+      "summary": "Create HO category"
+      "description": "Create a record."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/OperationCategoryInput"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho-categories/{id}":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "HOCategories"
+      "summary": "Get HO category"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "put":
+      "tags":
+        - "HOCategories"
+      "summary": "Replace writable fields of HO category"
+      "description": "parent_id may be null. A hierarchy cycle returns 409."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/OperationCategoryInput"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "patch":
+      "tags":
+        - "HOCategories"
+      "summary": "Partially update HO category"
+      "description": "parent_id may be null. A hierarchy cycle returns 409. Omitted fields are preserved. Empty patches, unknown fields and null required fields are rejected."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/OperationCategoryPatch"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "delete":
+      "tags":
+        - "HOCategories"
+      "summary": "Delete HO category"
+      "description": "Referenced records cannot be deleted (409)."
+      "responses":
+        "204":
+          "description": "Deleted; empty body"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho-categories/tree":
+    "get":
+      "tags":
+        - "HOCategories"
+      "summary": "Get the category forest"
+      "description": "An array of roots; root depth is 1 and leaf children are empty arrays."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "$ref": "#/components/schemas/OperationCategoryNode"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho-categories/{id}/ancestors":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "HOCategories"
+      "summary": "Get category ancestors"
+      "description": "Excludes the selected category. Ordered by distance from the selected category, then ID. Missing category returns 404."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho-categories/{id}/descendants":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "HOCategories"
+      "summary": "Get category descendants"
+      "description": "Excludes the selected category. Ordered by distance from the selected category, then ID. Missing category returns 404."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/shd-categories":
+    "get":
+      "tags":
+        - "SHDCategories"
+      "summary": "List SHD category records"
+      "description": "All records ordered by ID."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "post":
+      "tags":
+        - "SHDCategories"
+      "summary": "Create SHD category"
+      "description": "Create a record."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/OperationCategoryInput"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/shd-categories/{id}":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "SHDCategories"
+      "summary": "Get SHD category"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "put":
+      "tags":
+        - "SHDCategories"
+      "summary": "Replace writable fields of SHD category"
+      "description": "parent_id may be null. A hierarchy cycle returns 409."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/OperationCategoryInput"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "patch":
+      "tags":
+        - "SHDCategories"
+      "summary": "Partially update SHD category"
+      "description": "parent_id may be null. A hierarchy cycle returns 409. Omitted fields are preserved. Empty patches, unknown fields and null required fields are rejected."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/OperationCategoryPatch"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "delete":
+      "tags":
+        - "SHDCategories"
+      "summary": "Delete SHD category"
+      "description": "Referenced records cannot be deleted (409)."
+      "responses":
+        "204":
+          "description": "Deleted; empty body"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/shd-categories/tree":
+    "get":
+      "tags":
+        - "SHDCategories"
+      "summary": "Get the category forest"
+      "description": "An array of roots; root depth is 1 and leaf children are empty arrays."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "$ref": "#/components/schemas/OperationCategoryNode"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/shd-categories/{id}/ancestors":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "SHDCategories"
+      "summary": "Get category ancestors"
+      "description": "Excludes the selected category. Ordered by distance from the selected category, then ID. Missing category returns 404."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/shd-categories/{id}/descendants":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "SHDCategories"
+      "summary": "Get category descendants"
+      "description": "Excludes the selected category. Ordered by distance from the selected category, then ID. Missing category returns 404."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "$ref": "#/components/schemas/OperationCategory"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho":
+    "get":
+      "tags":
+        - "HO"
+      "summary": "List HO records"
+      "description": "Filters are combined with AND. Unsupported and repeated query parameters are rejected. Ordered by operation_date, id. Each HO appears once."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/Page"
+        -
+          "$ref": "#/components/parameters/Limit"
+        -
+          "in": "query"
+          "name": "search"
+          "schema":
+            "type": "string"
+          "description": "Case-insensitive literal name substring; surrounding whitespace is trimmed."
+        -
+          "in": "query"
+          "name": "category_id"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+          "description": "Exact category by default."
+        -
+          "in": "query"
+          "name": "include_descendants"
+          "schema":
+            "type": "boolean"
+            "default": false
+          "description": "Requires category_id or a category path. Includes the selected category and its descendants."
+        -
+          "in": "query"
+          "name": "date_from"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+          "description": "Inclusive lower date boundary; RFC 3339 with timezone."
+        -
+          "in": "query"
+          "name": "date_to"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+          "description": "Exclusive upper boundary; must be later than date_from."
+        -
+          "in": "query"
+          "name": "shd_id"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+          "description": "Only operations involving this SHD."
+        -
+          "in": "query"
+          "name": "role_id"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+          "description": "If shd_id is also supplied, both must match the same assignment."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HOPage"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "post":
+      "tags":
+        - "HO"
+      "summary": "Create HO"
+      "description": "Creates empty assignments for all roles of the exact category; roles are not inherited."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/HOInput"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HO"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho/{id}":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "HO"
+      "summary": "Get HO"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HO"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "put":
+      "tags":
+        - "HO"
+      "summary": "Replace writable fields of HO"
+      "description": "category_id is immutable: PUT must repeat its current value; PATCH may omit it. Changing it returns 409."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/HOInput"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HO"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "patch":
+      "tags":
+        - "HO"
+      "summary": "Partially update HO"
+      "description": "category_id is immutable: PUT must repeat its current value; PATCH may omit it. Changing it returns 409. Omitted fields are preserved. Empty patches, unknown fields and null required fields are rejected."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/HOPatch"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HO"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "delete":
+      "tags":
+        - "HO"
+      "summary": "Delete HO"
+      "description": "Cascades to role assignments."
+      "responses":
+        "204":
+          "description": "Deleted; empty body"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/shd":
+    "get":
+      "tags":
+        - "SHD"
+      "summary": "List SHD records"
+      "description": "Filters are combined with AND. Unsupported and repeated query parameters are rejected. Ordered by ID."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/Page"
+        -
+          "$ref": "#/components/parameters/Limit"
+        -
+          "in": "query"
+          "name": "search"
+          "schema":
+            "type": "string"
+          "description": "Case-insensitive literal name substring; surrounding whitespace is trimmed."
+        -
+          "in": "query"
+          "name": "category_id"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+          "description": "Exact category by default."
+        -
+          "in": "query"
+          "name": "include_descendants"
+          "schema":
+            "type": "boolean"
+            "default": false
+          "description": "Requires category_id or a category path. Includes the selected category and its descendants."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/SHDPage"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "post":
+      "tags":
+        - "SHD"
+      "summary": "Create SHD"
+      "description": "Create a record."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/SHDInput"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/SHD"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/shd/{id}":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "SHD"
+      "summary": "Get SHD"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/SHD"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "put":
+      "tags":
+        - "SHD"
+      "summary": "Replace writable fields of SHD"
+      "description": "The name and category can be changed."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/SHDInput"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/SHD"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "patch":
+      "tags":
+        - "SHD"
+      "summary": "Partially update SHD"
+      "description": "The name and category can be changed. Omitted fields are preserved. Empty patches, unknown fields and null required fields are rejected."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/SHDPatch"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/SHD"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "delete":
+      "tags":
+        - "SHD"
+      "summary": "Delete SHD"
+      "description": "Referenced records cannot be deleted (409)."
+      "responses":
+        "204":
+          "description": "Deleted; empty body"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho-class-roles":
+    "get":
+      "tags":
+        - "HOClassRoles"
+      "summary": "List HO category role records"
+      "description": "Filters are combined with AND. Unsupported and repeated query parameters are rejected. Ordered by ID."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/Page"
+        -
+          "$ref": "#/components/parameters/Limit"
+        -
+          "in": "query"
+          "name": "search"
+          "schema":
+            "type": "string"
+          "description": "Case-insensitive literal name substring; surrounding whitespace is trimmed."
+        -
+          "in": "query"
+          "name": "category_id"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+          "description": "Exact category by default."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HORolePage"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "post":
+      "tags":
+        - "HOClassRoles"
+      "summary": "Create HO category role"
+      "description": "Allowed only while the category has no HO. Role names are unique within their category."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/HORoleInput"
+      "responses":
+        "201":
+          "description": "Created"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HORole"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho-class-roles/{id}":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "HOClassRoles"
+      "summary": "Get HO category role"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HORole"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "put":
+      "tags":
+        - "HOClassRoles"
+      "summary": "Replace writable fields of HO category role"
+      "description": "category_id is immutable: PUT must repeat its current value; PATCH may omit it. Changing it returns 409."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/HORoleInput"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HORole"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "patch":
+      "tags":
+        - "HOClassRoles"
+      "summary": "Partially update HO category role"
+      "description": "category_id is immutable: PUT must repeat its current value; PATCH may omit it. Changing it returns 409. Omitted fields are preserved. Empty patches, unknown fields and null required fields are rejected."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/HORolePatch"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HORole"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "delete":
+      "tags":
+        - "HOClassRoles"
+      "summary": "Delete HO category role"
+      "description": "Cannot delete roles while the category contains HO."
+      "responses":
+        "204":
+          "description": "Deleted; empty body"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho-categories/{id}/ho":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "HO"
+      "summary": "List HO for the selected category"
+      "description": "Missing parent resource returns 404. The ID from the path cannot be repeated in query parameters. All filters are combined with AND."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/Page"
+        -
+          "$ref": "#/components/parameters/Limit"
+        -
+          "in": "query"
+          "name": "search"
+          "schema":
+            "type": "string"
+          "description": "Case-insensitive literal name substring; surrounding whitespace is trimmed."
+        -
+          "in": "query"
+          "name": "include_descendants"
+          "schema":
+            "type": "boolean"
+            "default": false
+          "description": "Requires category_id or a category path. Includes the selected category and its descendants."
+        -
+          "in": "query"
+          "name": "date_from"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+          "description": "Inclusive lower date boundary; RFC 3339 with timezone."
+        -
+          "in": "query"
+          "name": "date_to"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+          "description": "Exclusive upper boundary; must be later than date_from."
+        -
+          "in": "query"
+          "name": "shd_id"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+          "description": "Only operations involving this SHD."
+        -
+          "in": "query"
+          "name": "role_id"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+          "description": "If shd_id is also supplied, both must match the same assignment."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HOPage"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/shd-categories/{id}/shd":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "SHD"
+      "summary": "List SHD for the selected category"
+      "description": "Missing parent resource returns 404. The ID from the path cannot be repeated in query parameters. All filters are combined with AND."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/Page"
+        -
+          "$ref": "#/components/parameters/Limit"
+        -
+          "in": "query"
+          "name": "search"
+          "schema":
+            "type": "string"
+          "description": "Case-insensitive literal name substring; surrounding whitespace is trimmed."
+        -
+          "in": "query"
+          "name": "include_descendants"
+          "schema":
+            "type": "boolean"
+            "default": false
+          "description": "Requires category_id or a category path. Includes the selected category and its descendants."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/SHDPage"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho-categories/{id}/roles":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "HOClassRoles"
+      "summary": "List HORole for the selected category"
+      "description": "Missing parent resource returns 404. The ID from the path cannot be repeated in query parameters. Roles belong to the exact category and are not inherited."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/Page"
+        -
+          "$ref": "#/components/parameters/Limit"
+        -
+          "in": "query"
+          "name": "search"
+          "schema":
+            "type": "string"
+          "description": "Case-insensitive literal name substring; surrounding whitespace is trimmed."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HORolePage"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/shd/{id}/ho":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "HO"
+      "summary": "List HO for the selected SHD"
+      "description": "Missing parent resource returns 404. The ID from the path cannot be repeated in query parameters. All filters are combined with AND."
+      "parameters":
+        -
+          "$ref": "#/components/parameters/Page"
+        -
+          "$ref": "#/components/parameters/Limit"
+        -
+          "in": "query"
+          "name": "search"
+          "schema":
+            "type": "string"
+          "description": "Case-insensitive literal name substring; surrounding whitespace is trimmed."
+        -
+          "in": "query"
+          "name": "category_id"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+          "description": "Exact category by default."
+        -
+          "in": "query"
+          "name": "include_descendants"
+          "schema":
+            "type": "boolean"
+            "default": false
+          "description": "Requires category_id or a category path. Includes the selected category and its descendants."
+        -
+          "in": "query"
+          "name": "date_from"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+          "description": "Inclusive lower date boundary; RFC 3339 with timezone."
+        -
+          "in": "query"
+          "name": "date_to"
+          "schema":
+            "type": "string"
+            "format": "date-time"
+          "description": "Exclusive upper boundary; must be later than date_from."
+        -
+          "in": "query"
+          "name": "role_id"
+          "schema":
+            "type": "integer"
+            "format": "int32"
+            "minimum": 1
+          "description": "If shd_id is also supplied, both must match the same assignment."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HOPage"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho/{id}/roles":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+    "get":
+      "tags":
+        - "HO"
+      "summary": "List HO role assignments"
+      "description": "Includes unassigned roles with shd_id and shd_name null. Sorted by role_id. A HO with no roles returns []."
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "type": "array"
+                "items":
+                  "$ref": "#/components/schemas/HOAssignment"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+  "/api/v1/ho/{id}/roles/{role_id}":
+    "parameters":
+      -
+        "$ref": "#/components/parameters/ID"
+      -
+        "in": "path"
+        "name": "role_id"
+        "required": true
+        "schema":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+    "get":
+      "tags":
+        - "HO"
+      "summary": "Get an HO role assignment"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HOAssignment"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
+    "put":
+      "tags":
+        - "HO"
+      "summary": "Assign, replace or clear an actor"
+      "description": "shd_id is required but nullable. Assignments are created with the HO and deleted with it; there are no POST/DELETE routes. One SHD may occupy multiple roles. Missing HO or role assignment returns 404; nonexistent SHD returns 400."
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/HOActorInput"
+      "responses":
+        "200":
+          "description": "Success"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/HOAssignment"
+        "400":
+          "$ref": "#/components/responses/BadRequest"
+        "404":
+          "$ref": "#/components/responses/NotFound"
+        "409":
+          "$ref": "#/components/responses/Conflict"
+        "500":
+          "$ref": "#/components/responses/InternalServerError"
   /health:
     get:
       tags: [Health]
@@ -1454,6 +2708,336 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
   schemas:
+    "OperationCategoryInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "name"
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "parent_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "nullable": true
+    "OperationCategoryPatch":
+      "type": "object"
+      "additionalProperties": false
+      "minProperties": 1
+      "properties":
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "parent_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "nullable": true
+    "OperationCategory":
+      "type": "object"
+      "required":
+        - "id"
+        - "name"
+        - "parent_id"
+      "properties":
+        "id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "readOnly": true
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "parent_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "nullable": true
+    "OperationCategoryPage":
+      "type": "object"
+      "required":
+        - "data"
+        - "pagination"
+      "properties":
+        "data":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/OperationCategory"
+        "pagination":
+          "$ref": "#/components/schemas/Pagination"
+    "HOInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "category_id"
+        - "name"
+        - "operation_date"
+      "properties":
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "operation_date":
+          "type": "string"
+          "format": "date-time"
+          "description": "RFC 3339 timestamp with timezone; required."
+    "HOPatch":
+      "type": "object"
+      "additionalProperties": false
+      "minProperties": 1
+      "properties":
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "operation_date":
+          "type": "string"
+          "format": "date-time"
+          "description": "RFC 3339 timestamp with timezone; required."
+    "HO":
+      "type": "object"
+      "required":
+        - "id"
+        - "category_id"
+        - "name"
+        - "operation_date"
+      "properties":
+        "id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "readOnly": true
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "operation_date":
+          "type": "string"
+          "format": "date-time"
+          "description": "RFC 3339 timestamp with timezone; required."
+    "HOPage":
+      "type": "object"
+      "required":
+        - "data"
+        - "pagination"
+      "properties":
+        "data":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/HO"
+        "pagination":
+          "$ref": "#/components/schemas/Pagination"
+    "SHDInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "category_id"
+        - "name"
+      "properties":
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 200
+    "SHDPatch":
+      "type": "object"
+      "additionalProperties": false
+      "minProperties": 1
+      "properties":
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 200
+    "SHD":
+      "type": "object"
+      "required":
+        - "id"
+        - "category_id"
+        - "name"
+      "properties":
+        "id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "readOnly": true
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 200
+    "SHDPage":
+      "type": "object"
+      "required":
+        - "data"
+        - "pagination"
+      "properties":
+        "data":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/SHD"
+        "pagination":
+          "$ref": "#/components/schemas/Pagination"
+    "HORoleInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "category_id"
+        - "name"
+      "properties":
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+    "HORolePatch":
+      "type": "object"
+      "additionalProperties": false
+      "minProperties": 1
+      "properties":
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+    "HORole":
+      "type": "object"
+      "required":
+        - "id"
+        - "category_id"
+        - "name"
+      "properties":
+        "id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "readOnly": true
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+    "HORolePage":
+      "type": "object"
+      "required":
+        - "data"
+        - "pagination"
+      "properties":
+        "data":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/HORole"
+        "pagination":
+          "$ref": "#/components/schemas/Pagination"
+    "OperationCategoryNode":
+      "type": "object"
+      "required":
+        - "id"
+        - "name"
+        - "parent_id"
+        - "depth"
+        - "children"
+      "properties":
+        "id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "readOnly": true
+        "name":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+        "parent_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "nullable": true
+        "depth":
+          "type": "integer"
+          "minimum": 1
+        "children":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/OperationCategoryNode"
+    "HOAssignment":
+      "type": "object"
+      "required":
+        - "ho_id"
+        - "category_id"
+        - "role_id"
+        - "role_name"
+        - "shd_id"
+        - "shd_name"
+      "properties":
+        "ho_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "category_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "role_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+        "role_name":
+          "type": "string"
+        "shd_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "nullable": true
+        "shd_name":
+          "type": "string"
+          "nullable": true
+    "HOActorInput":
+      "type": "object"
+      "additionalProperties": false
+      "required":
+        - "shd_id"
+      "properties":
+        "shd_id":
+          "type": "integer"
+          "format": "int32"
+          "minimum": 1
+          "nullable": true
+          "description": "Use null to clear the actor without deleting the role assignment."
     ParamTypeInput:
       type: object
       additionalProperties: false

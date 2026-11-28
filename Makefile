@@ -52,7 +52,7 @@ test:
 # Set TEST_DATABASE_URL to a PostgreSQL database where the test user can create schemas.
 # Each integration test creates and removes its own schema; public tables are not reset.
 test-integration:
-	go test ./internal/catalog -run Integration -count=1 -v
+	go test ./internal/catalog ./internal/database ./internal/operations -run Integration -count=1 -v
 
 test-cover:
 	go test ./... -coverpkg=./... -coverprofile=coverage.out

@@ -2,8 +2,13 @@ package httpapi
 
 import (
 	"m/internal/httpapi/classparameters"
+	"m/internal/httpapi/ho"
+	"m/internal/httpapi/hocategories"
+	"m/internal/httpapi/hoclassroles"
 	"m/internal/httpapi/paramtypes"
 	"m/internal/httpapi/productparametervalues"
+	"m/internal/httpapi/shd"
+	"m/internal/httpapi/shdcategories"
 	"net/http"
 
 	"m/internal/httpapi/categories"
@@ -29,6 +34,11 @@ func routes(deps Dependencies) http.Handler {
 	healthHandler := health.NewHandler(deps.Health)
 	diagnosticsHandler := diagnostics.NewHandler(deps.Diagnostics)
 	mux := http.NewServeMux()
+	ho.NewHandler(deps.HO).Register(mux)
+	shd.NewHandler(deps.SHD).Register(mux)
+	hocategories.NewHandler(deps.HOCategories).Register(mux)
+	shdcategories.NewHandler(deps.SHDCategories).Register(mux)
+	hoclassroles.NewHandler(deps.HOClassRoles).Register(mux)
 	mux.HandleFunc("GET /api/v1/param-types", paramTypeHandler.List)
 	mux.HandleFunc("POST /api/v1/param-types", paramTypeHandler.Create)
 	mux.HandleFunc("GET /api/v1/param-types/{id}", paramTypeHandler.Get)

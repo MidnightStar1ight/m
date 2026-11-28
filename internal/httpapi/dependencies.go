@@ -7,15 +7,25 @@ import (
 	"m/internal/httpapi/enums"
 	"m/internal/httpapi/enumvalues"
 	"m/internal/httpapi/health"
+	"m/internal/httpapi/ho"
+	"m/internal/httpapi/hocategories"
+	"m/internal/httpapi/hoclassroles"
 	"m/internal/httpapi/paramtypes"
 	"m/internal/httpapi/productparametervalues"
 	"m/internal/httpapi/products"
+	"m/internal/httpapi/shd"
+	"m/internal/httpapi/shdcategories"
 	"m/internal/httpapi/units"
 )
 
 // Dependencies connects endpoint groups to their data sources.
 // Each field describes only the operations its group needs.
 type Dependencies struct {
+	HO                     ho.Store
+	SHD                    shd.Store
+	HOCategories           hocategories.Store
+	SHDCategories          shdcategories.Store
+	HOClassRoles           hoclassroles.Store
 	ParamTypes             paramtypes.Store
 	ClassParameters        classparameters.Store
 	ProductParameterValues productparametervalues.Store

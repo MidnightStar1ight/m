@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"m/internal/catalog"
-	"m/internal/database"
+	database "m/internal/db/postgres"
 	"m/internal/httpapi"
 	"net/http"
 	"net/http/httptest"

@@ -1,4 +1,4 @@
-package database
+package postgres
 
 import (
 	"context"
@@ -69,7 +69,7 @@ func checkLab5Seed(t *testing.T, ctx context.Context, pool *pgxpool.Pool) {
 
 func TestSeedLab5IntegrationRollback(t *testing.T) {
 	ctx, pool := seedTestDB(t)
-	if err := Seed(ctx, pool, "../db/fixtures"); err != nil {
+	if err := Seed(ctx, pool, "../fixtures"); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := pool.Exec(ctx, "UPDATE product SET description='Keep draft' WHERE product_id=48"); err != nil {

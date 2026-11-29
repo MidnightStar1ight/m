@@ -6,7 +6,7 @@ import (
 	"os"
 
 	"m/internal/config"
-	"m/internal/database"
+	database "m/internal/db/postgres"
 )
 
 func main() {

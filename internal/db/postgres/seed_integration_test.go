@@ -1,4 +1,4 @@
-package database
+package postgres
 
 import (
 	"encoding/csv"
@@ -12,7 +12,7 @@ import (
 
 func TestSeedIntegrationRepeatable(t *testing.T) {
 	ctx, pool := seedTestDB(t)
-	dir := filepath.Join("..", "db", "fixtures")
+	dir := filepath.Join("..", "fixtures")
 	for pass := 1; pass <= 2; pass++ {
 		if err := Seed(ctx, pool, dir); err != nil {
 			t.Fatalf("seed pass %d: %v", pass, err)
@@ -81,7 +81,7 @@ func TestSeedIntegrationRepeatable(t *testing.T) {
 
 func TestSeedIntegrationRollback(t *testing.T) {
 	ctx, pool := seedTestDB(t)
-	if err := Seed(ctx, pool, filepath.Join("..", "db", "fixtures")); err != nil {
+	if err := Seed(ctx, pool, filepath.Join("..", "fixtures")); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := pool.Exec(ctx, `UPDATE ho SET name = 'Сохранить операцию' WHERE ho_id = 1;

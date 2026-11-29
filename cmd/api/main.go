@@ -12,7 +12,7 @@ import (
 
 	"m/internal/catalog"
 	"m/internal/config"
-	"m/internal/database"
+	database "m/internal/db/postgres"
 	"m/internal/httpapi"
 	"m/internal/operations"
 )

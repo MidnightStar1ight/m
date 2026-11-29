@@ -1,4 +1,4 @@
-package database
+package postgres
 
 import (
 	"context"
@@ -49,7 +49,7 @@ func seedTestDB(t *testing.T) (context.Context, *pgxpool.Pool) {
 		t.Fatal(err)
 	}
 	t.Cleanup(pool.Close)
-	paths, err := filepath.Glob(filepath.Join("..", "..", "migrations", "*.up.sql"))
+	paths, err := filepath.Glob(filepath.Join("..", "..", "..", "migrations", "*.up.sql"))
 	if err != nil || len(paths) == 0 {
 		t.Fatalf("find migrations: %v", err)
 	}
@@ -68,7 +68,7 @@ func seedTestDB(t *testing.T) (context.Context, *pgxpool.Pool) {
 func copyFixtures(t *testing.T) string {
 	t.Helper()
 	dir := t.TempDir()
-	paths, err := filepath.Glob(filepath.Join("..", "db", "fixtures", "*.csv"))
+	paths, err := filepath.Glob(filepath.Join("..", "fixtures", "*.csv"))
 	if err != nil || len(paths) == 0 {
 		t.Fatalf("find fixtures: %v", err)
 	}

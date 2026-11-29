@@ -1,4 +1,4 @@
-package database
+package postgres
 
 import (
 	"os"
@@ -88,7 +88,7 @@ func TestLab5IntegrationConstraintsAndRoundTrip(t *testing.T) {
 	f.fails(t, "23514", "INSERT INTO product(name,category_id,ei_id,base_product_id) VALUES ('Bad origin',2,2,$1)", draft)
 	count := f.id(t, "SELECT count(*) FROM product")
 	for _, suffix := range []string{"down", "up"} {
-		data, err := os.ReadFile("../../migrations/007_lab5." + suffix + ".sql")
+		data, err := os.ReadFile("../../../migrations/007_lab5." + suffix + ".sql")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -100,7 +100,7 @@ func TestLab5IntegrationConstraintsAndRoundTrip(t *testing.T) {
 	f.check(t, "SELECT count(*)=0 FROM product_specification")
 	f.check(t, "SELECT bool_and(frozen_at IS NULL) FROM product")
 	// Old fixtures still load after down/up and retain their historical ID ordering.
-	if err := Seed(f.ctx, f.db, "../db/fixtures"); err != nil {
+	if err := Seed(f.ctx, f.db, "../fixtures"); err != nil {
 		t.Fatal(err)
 	}
 	f.check(t, "SELECT count(*)=3 FROM ho")

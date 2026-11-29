@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
-	"m/internal/database"
+	database "m/internal/db/postgres"
 	"m/internal/httpapi"
 	"m/internal/httpapi/testutil"
 	"m/internal/operations"

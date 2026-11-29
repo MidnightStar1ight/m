@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"m/internal/catalog"
-	"m/internal/database"
+	database "m/internal/db/postgres"
 )
 
 func TestEnumRepositoryIntegration(t *testing.T) {

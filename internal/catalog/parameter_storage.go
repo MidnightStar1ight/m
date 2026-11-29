@@ -14,18 +14,20 @@ func parameterStorageError(err error, deleting bool) error {
 	if errors.As(err, &p) && p.Code == "23503" && !deleting {
 		return invalid("referenced parameter, category, product, enum value or unit does not exist")
 	}
-	return enumStorageError(err, deleting)
+	return productStorageError(err, deleting)
 }
 
-// Without schema changes, serialize lab3 writes and the checks preceding them.
+// Serialize lab3 writes and the checks preceding them.
 // The product lock comes first to avoid deadlocks with product deletion cascades.
+// SHARE ROW EXCLUSIVE also serializes writers before lab5 triggers update product;
+// SHARE would allow competing writers to hold locks that prevent that update.
 // These locks reduce write concurrency; arbitrary SQL can still bypass API validation.
 func beginParameterWrite(ctx context.Context, db *pgxpool.Pool) (pgx.Tx, error) {
 	tx, err := db.Begin(ctx)
 	if err != nil {
 		return nil, err
 	}
-	if _, err = tx.Exec(ctx, "LOCK TABLE product IN SHARE MODE"); err != nil {
+	if _, err = tx.Exec(ctx, "LOCK TABLE product IN SHARE ROW EXCLUSIVE MODE"); err != nil {
 		tx.Rollback(ctx)
 		return nil, err
 	}

@@ -9,6 +9,7 @@ import (
 	"m/internal/httpapi/productparametervalues"
 	"m/internal/httpapi/shd"
 	"m/internal/httpapi/shdcategories"
+	"m/internal/httpapi/specifications"
 	"net/http"
 
 	"m/internal/httpapi/categories"
@@ -34,6 +35,7 @@ func routes(deps Dependencies) http.Handler {
 	healthHandler := health.NewHandler(deps.Health)
 	diagnosticsHandler := diagnostics.NewHandler(deps.Diagnostics)
 	mux := http.NewServeMux()
+	specifications.NewHandler(deps.Specifications).Register(mux)
 	ho.NewHandler(deps.HO).Register(mux)
 	shd.NewHandler(deps.SHD).Register(mux)
 	hocategories.NewHandler(deps.HOCategories).Register(mux)

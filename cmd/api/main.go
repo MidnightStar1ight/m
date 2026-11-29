@@ -41,6 +41,7 @@ func main() {
 	enums := catalog.NewEnumRepository(pool)
 	enumValues := catalog.NewEnumValueRepository(pool)
 	handler := httpapi.NewHandler(httpapi.Dependencies{
+		Specifications:         catalog.NewSpecificationRepository(pool),
 		HO:                     operations.NewHORepository(pool),
 		SHD:                    operations.NewSHDRepository(pool),
 		HOCategories:           operations.NewHOCategoryRepository(pool),

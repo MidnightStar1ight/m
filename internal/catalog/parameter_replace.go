@@ -17,13 +17,16 @@ func (r *ProductParameterValueRepository) ReplaceForProduct(ctx context.Context,
 		return nil, err
 	}
 	defer tx.Rollback(ctx)
+	if _, err = lockProductDraft(ctx, tx, id); err != nil {
+		return nil, err
+	}
 	var category *int32
 	if err = tx.QueryRow(ctx, "SELECT category_id FROM product WHERE product_id=$1 FOR SHARE", id).Scan(&category); err != nil {
 		return nil, parameterStorageError(err, false)
 	}
 	// This endpoint explicitly replaces every existing value, including legacy unassigned rows.
 	if _, err = tx.Exec(ctx, "DELETE FROM product_parameter_value WHERE product_id=$1", id); err != nil {
-		return nil, err
+		return nil, parameterStorageError(err, false)
 	}
 	result := make([]ProductParameterValue, 0, len(input.Values))
 	for _, data := range input.Values {

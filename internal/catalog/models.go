@@ -1,11 +1,19 @@
 package catalog
 
+import "time"
+
 type Product struct {
-	ID          int32  `json:"id"`
-	Name        string `json:"name"`
-	ShortName   string `json:"short_name,omitempty"`
-	Description string `json:"description,omitempty"`
-	CategoryID  *int32 `json:"category_id,omitempty"`
+	ID                int32      `json:"id"`
+	Name              string     `json:"name"`
+	ShortName         string     `json:"short_name,omitempty"`
+	Description       string     `json:"description,omitempty"`
+	CategoryID        *int32     `json:"category_id,omitempty"`
+	UnitID            *int32     `json:"ei_id,omitempty"`
+	BaseProductID     *int32     `json:"base_product_id,omitempty"`
+	PreviousVersionID *int32     `json:"previous_version_id,omitempty"`
+	CreatedAt         *time.Time `json:"created_at,omitempty"`
+	FrozenAt          *time.Time `json:"frozen_at,omitempty"`
+	ChangeDescription *string    `json:"change_description,omitempty"`
 }
 
 type Category struct {

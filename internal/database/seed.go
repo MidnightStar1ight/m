@@ -22,6 +22,7 @@ var fixtureTables = []string{
 
 // Seed заменяет данные каталога и ХО/СХД фикстурами в одной транзакции.
 // ID генерируются заново с 1, поэтому порядок строк в CSV определяет ссылки.
+// Составы загружаются снизу вверх; product_versions.csv создаёт версии через register_change.
 func Seed(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 	files, err := filepath.Glob(filepath.Join(dir, "*.csv"))
 	if err != nil {
@@ -34,6 +35,8 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 	for _, table := range fixtureTables {
 		known[table] = true
 	}
+	known["product_specification"] = true
+	known["product_versions"] = true
 	paths := make(map[string]string, len(files))
 	for _, path := range files {
 		table := strings.TrimSuffix(filepath.Base(path), ".csv")
@@ -70,6 +73,16 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 		}
 		if err != nil {
 			return fmt.Errorf("load fixture %s: %w", filepath.Base(path), err)
+		}
+	}
+	if paths["product_specification"] != "" || paths["product_versions"] != "" {
+		if err := loadProductCompositions(ctx, tx, paths["product_specification"]); err != nil {
+			return fmt.Errorf("load product_specification.csv: %w", err)
+		}
+	}
+	if path := paths["product_versions"]; path != "" {
+		if err := loadProductVersions(ctx, tx, path); err != nil {
+			return fmt.Errorf("load product_versions.csv: %w", err)
 		}
 	}
 	return tx.Commit(ctx)

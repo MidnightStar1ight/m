@@ -13,115 +13,6 @@ import (
 var ErrNotFound = errors.New("not found")
 var ErrConflict = errors.New("conflict")
 
-type ProductRepository struct{ db *pgxpool.Pool }
-
-func NewProductRepository(db *pgxpool.Pool) *ProductRepository { return &ProductRepository{db: db} }
-
-func (r *ProductRepository) List(ctx context.Context, categoryID *int32, includeDescendants bool, search string, limit, offset int) ([]Product, int, error) {
-	query := `SELECT p.product_id,p.name,COALESCE(p.short_name,''),COALESCE(p.description,''),p.category_id,COUNT(*) OVER()
-FROM product p WHERE ($1::int IS NULL OR p.category_id = ANY($2::int[])) AND ($3='' OR p.name ILIKE '%'||$3||'%') ORDER BY p.product_id LIMIT $4 OFFSET $5`
-	ids := []int32(nil)
-	if categoryID != nil {
-		ids = []int32{*categoryID}
-		if includeDescendants {
-			var err error
-			ids, err = r.categoryIDs(ctx, *categoryID)
-			if err != nil {
-				return nil, 0, err
-			}
-		}
-	}
-	rows, err := r.db.Query(ctx, query, categoryID, ids, search, limit, offset)
-	if err != nil {
-		return nil, 0, err
-	}
-	defer rows.Close()
-	var result []Product
-	total := 0
-	for rows.Next() {
-		var p Product
-		if err := rows.Scan(&p.ID, &p.Name, &p.ShortName, &p.Description, &p.CategoryID, &total); err != nil {
-			return nil, 0, err
-		}
-		result = append(result, p)
-	}
-	return result, total, rows.Err()
-}
-func (r *ProductRepository) Get(ctx context.Context, id int32) (Product, error) {
-	var p Product
-	err := r.db.QueryRow(ctx, `SELECT product_id,name,COALESCE(short_name,''),COALESCE(description,''),category_id FROM product WHERE product_id=$1`, id).Scan(&p.ID, &p.Name, &p.ShortName, &p.Description, &p.CategoryID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return p, ErrNotFound
-	}
-	return p, err
-}
-func (r *ProductRepository) Create(ctx context.Context, p Product) (Product, error) {
-	err := r.db.QueryRow(ctx, `INSERT INTO product(name,short_name,description,category_id) VALUES($1,NULLIF($2,''),NULLIF($3,''),$4) RETURNING product_id,name,COALESCE(short_name,''),COALESCE(description,''),category_id`, p.Name, p.ShortName, p.Description, p.CategoryID).Scan(&p.ID, &p.Name, &p.ShortName, &p.Description, &p.CategoryID)
-	return p, err
-}
-func (r *ProductRepository) Update(ctx context.Context, id int32, p Product) (Product, error) {
-	err := r.db.QueryRow(ctx, `UPDATE product SET name=$2,short_name=NULLIF($3,''),description=NULLIF($4,''),category_id=$5 WHERE product_id=$1 RETURNING product_id,name,COALESCE(short_name,''),COALESCE(description,''),category_id`, id, p.Name, p.ShortName, p.Description, p.CategoryID).Scan(&p.ID, &p.Name, &p.ShortName, &p.Description, &p.CategoryID)
-	if errors.Is(err, pgx.ErrNoRows) {
-		return p, ErrNotFound
-	}
-	return p, err
-}
-func (r *ProductRepository) Patch(ctx context.Context, id int32, fields map[string]any) (Product, error) {
-	current, err := r.Get(ctx, id)
-	if err != nil {
-		return current, err
-	}
-	if v, ok := fields["name"].(string); ok {
-		current.Name = v
-	}
-	if v, ok := fields["short_name"].(string); ok {
-		current.ShortName = v
-	}
-	if v, ok := fields["description"].(string); ok {
-		current.Description = v
-	}
-	if raw, ok := fields["category_id"]; ok {
-		if raw == nil {
-			current.CategoryID = nil
-		} else if v, ok := raw.(float64); ok {
-			x := int32(v)
-			current.CategoryID = &x
-		}
-	}
-	return r.Update(ctx, id, current)
-}
-func (r *ProductRepository) Delete(ctx context.Context, id int32) error {
-	tag, err := r.db.Exec(ctx, `DELETE FROM product WHERE product_id=$1`, id)
-	if err != nil {
-		return err
-	}
-	if tag.RowsAffected() == 0 {
-		return ErrNotFound
-	}
-	return nil
-}
-
-func (r *ProductRepository) categoryIDs(ctx context.Context, id int32) ([]int32, error) {
-	rows, err := r.db.Query(ctx, `WITH RECURSIVE tree(id) AS (
-        SELECT $1
-        UNION ALL
-        SELECT pc.category_id FROM product_categories pc JOIN tree t ON pc.parent_id=t.id
-    ) SELECT id FROM tree`, id)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var ids []int32
-	for rows.Next() {
-		var value int32
-		if err := rows.Scan(&value); err != nil {
-			return nil, err
-		}
-		ids = append(ids, value)
-	}
-	return ids, rows.Err()
-}
-
 type CategoryRepository struct{ db *pgxpool.Pool }
 
 func NewCategoryRepository(db *pgxpool.Pool) *CategoryRepository { return &CategoryRepository{db: db} }
@@ -304,14 +195,14 @@ func (r *CategoryRepository) Tree(ctx context.Context, withProducts bool) ([]*Ca
 		}
 	}
 	if withProducts {
-		rows, err := r.db.Query(ctx, `SELECT product_id,name,COALESCE(short_name,''),COALESCE(description,''),category_id FROM product WHERE category_id IS NOT NULL ORDER BY product_id`)
+		rows, err := r.db.Query(ctx, "SELECT "+productColumns+" FROM product p WHERE category_id IS NOT NULL ORDER BY product_id")
 		if err != nil {
 			return nil, err
 		}
 		defer rows.Close()
 		for rows.Next() {
 			var p Product
-			if err := rows.Scan(&p.ID, &p.Name, &p.ShortName, &p.Description, &p.CategoryID); err != nil {
+			if err := rows.Scan(productTargets(&p)...); err != nil {
 				return nil, err
 			}
 			if p.CategoryID != nil {

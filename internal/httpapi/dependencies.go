@@ -15,12 +15,14 @@ import (
 	"m/internal/httpapi/products"
 	"m/internal/httpapi/shd"
 	"m/internal/httpapi/shdcategories"
+	"m/internal/httpapi/specifications"
 	"m/internal/httpapi/units"
 )
 
 // Dependencies connects endpoint groups to their data sources.
 // Each field describes only the operations its group needs.
 type Dependencies struct {
+	Specifications         specifications.Store
 	HO                     ho.Store
 	SHD                    shd.Store
 	HOCategories           hocategories.Store

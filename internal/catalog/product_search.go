@@ -68,14 +68,14 @@ func (r *ProductSearchRepository) Search(ctx context.Context, input ProductSearc
 	}
 	n := len(args)
 	args = append(args, limit, offset)
-	rows, err := tx.Query(ctx, prefix+"SELECT p.product_id,p.name,COALESCE(p.short_name,''),COALESCE(p.description,''),p.category_id FROM product p WHERE "+where+fmt.Sprintf(" ORDER BY p.product_id LIMIT $%d OFFSET $%d", n+1, n+2), args...)
+	rows, err := tx.Query(ctx, prefix+"SELECT "+productColumns+" FROM product p WHERE "+where+fmt.Sprintf(" ORDER BY p.product_id LIMIT $%d OFFSET $%d", n+1, n+2), args...)
 	if err != nil {
 		return nil, 0, err
 	}
 	result := make([]Product, 0)
 	for rows.Next() {
 		var p Product
-		if err = rows.Scan(&p.ID, &p.Name, &p.ShortName, &p.Description, &p.CategoryID); err != nil {
+		if err = rows.Scan(productTargets(&p)...); err != nil {
 			rows.Close()
 			return nil, 0, err
 		}

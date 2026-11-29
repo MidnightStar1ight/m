@@ -31,8 +31,15 @@ func TestSeedIntegrationRepeatable(t *testing.T) {
 			if err := pool.QueryRow(ctx, "SELECT count(*) FROM "+pgx.Identifier{table}.Sanitize()).Scan(&count); err != nil {
 				t.Fatal(err)
 			}
-			if count != len(records)-1 {
-				t.Fatalf("%s: got %d rows, want %d", table, count, len(records)-1)
+			want := len(records) - 1
+			switch table {
+			case "product":
+				want += 26 // product_versions.csv creates one draft for each original product.
+			case "product_parameter_value", "product__enum_value":
+				want *= 2 // All existing values belong to the 26 copied products.
+			}
+			if count != want {
+				t.Fatalf("%s: got %d rows, want %d", table, count, want)
 			}
 		}
 		checks := []string{
@@ -56,6 +63,7 @@ func TestSeedIntegrationRepeatable(t *testing.T) {
 				t.Fatalf("fixture check failed: %s", query)
 			}
 		}
+		checkLab5Seed(t, ctx, pool)
 		// A subsequent run must reset IDs, remove added records and restore NULL actors.
 		var id int
 		if err := pool.QueryRow(ctx, `INSERT INTO ho(category_id,name,operation_date)

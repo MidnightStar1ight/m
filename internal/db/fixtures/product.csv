@@ -1,27 +1,48 @@
-name,short_name,description,category_id
-Optimum Nutrition Gold Standard Whey,ON Whey,"Сывороточный протеин, 24г белка на порцию, шоколад",6
-BSN Syntha-6 Isolate,BSN Isolate,"Смесь сывороточного протеина с добавлением MCT, ваниль",6
-Garden of Life Raw Organic Protein,Garden Life,"Растительный безлактозный протеин, 22г белка",7
-Orgain Organic Plant Based Protein,Orgain,"Веганский протеин, без сахара, шоколад",7
-Dymatize Elite Casein,Dymatize Casein,"Медленный казеин, 25г белка, перед сном",8
-Optimum Nutrition Gold Standard Casein,ON Casein,"Казеин для ночного восстановления, печенье с кремом",8
-NOW Sports Egg White Protein,NOW Egg,"Яичный протеин, без вкусовых добавок, 23г белка",9
-MRM Natural Egg White Protein,MRM Egg,"Пастеризованный яичный белок, ваниль",9
-NOW Sports CLA,NOW CLA,"Конъюгированная линолевая кислота, 1000мг",10
-Optimum Nutrition CLA,ON CLA,"CLA для жиросжигания, 1250мг на капсулу",10
-Scivation Xtend BCAA,Xtend BCAA,"BCAA 7г с электролитами, голубая малина",11
-Optimum Nutrition BCAA Capsules,ON BCAA,"BCAA в капсулах, 1000мг, 200 капсул",11
-BlenderBottle ProStak,BlenderBottle,"Шейкер с отсеками для порошка, 700мл",12
-SmartShake Bottle,SmartShake,"Шейкер с отделениями для добавок, 600мл",12
-Pulse Nutrition Container,Pulse Container,"Контейнер для порошка, 1.5л, герметичный",13
-FitPail Storage Jar,FitPail,"Банка для хранения протеина, 2л",13
-Nalgene Sustain Bottle,Nalgene,"Бутылка для воды, 1л, без BPA",14
-Hydro Flask Water Bottle,Hydro Flask,"Изолированная бутылка, 620мл",14
-BSN Measuring Spoon,BSN Spoon,"Мерная ложка для протеина, 70мл",15
-Optimum Nutrition Scoop,ON Scoop,"Мерная ложка для протеина ON, 30г",15
-Now Foods Vitamin C-1000,Now C-1000,"Витамин C 1000мг, 100 таблеток",16
-Solgar Vitamin C,Solgar C,"Витамин C с шиповником, 500мг",16
-Now Foods B-Complex,Now B-Complex,"Комплекс витаминов B, 100 капсул",17
-Solgar Vitamin B12,Solgar B12,"Витамин B12 1000мкг, 100 таблеток",17
-Now Foods Vitamin D-3,Now D-3,"Витамин D3 2000МЕ, 120 капсул",18
-Solgar Vitamin D3,Solgar D3,"Витамин D3 1000МЕ, 250 капсул",18
+name,short_name,description,category_id,ei_id
+Optimum Nutrition Gold Standard Whey,ON Whey,"Сывороточный протеин, 24г белка на порцию, шоколад; Состав lab5 условный учебный",6,1
+BSN Syntha-6 Isolate,BSN Isolate,"Смесь сывороточного протеина с добавлением MCT, ваниль; Состав lab5 условный учебный",6,1
+Garden of Life Raw Organic Protein,Garden Life,"Растительный безлактозный протеин, 22г белка; Состав lab5 условный учебный",7,1
+Orgain Organic Plant Based Protein,Orgain,"Веганский протеин, без сахара, шоколад; Состав lab5 условный учебный",7,1
+Dymatize Elite Casein,Dymatize Casein,"Медленный казеин, 25г белка, перед сном; Состав lab5 условный учебный",8,1
+Optimum Nutrition Gold Standard Casein,ON Casein,"Казеин для ночного восстановления, печенье с кремом; Состав lab5 условный учебный",8,1
+NOW Sports Egg White Protein,NOW Egg,"Яичный протеин, без вкусовых добавок, 23г белка; Состав lab5 условный учебный",9,1
+MRM Natural Egg White Protein,MRM Egg,"Пастеризованный яичный белок, ваниль; Состав lab5 условный учебный",9,1
+NOW Sports CLA,NOW CLA,"Конъюгированная линолевая кислота, 1000мг; Состав lab5 условный учебный; порция — 1 капсула",10,4
+Optimum Nutrition CLA,ON CLA,"CLA для жиросжигания, 1250мг на капсулу; Состав lab5 условный учебный; порция — 1 капсула",10,4
+Scivation Xtend BCAA,Xtend BCAA,"BCAA 7г с электролитами, голубая малина; Состав lab5 условный учебный",11,1
+Optimum Nutrition BCAA Capsules,ON BCAA,"BCAA в капсулах, 1000мг, 200 капсул; Состав lab5 условный учебный; порция — 1 капсула",11,4
+BlenderBottle ProStak,BlenderBottle,"Шейкер с отсеками для порошка, 700мл; Состав lab5 условный учебный",12,2
+SmartShake Bottle,SmartShake,"Шейкер с отделениями для добавок, 600мл; Состав lab5 условный учебный",12,2
+Pulse Nutrition Container,Pulse Container,"Контейнер для порошка, 1.5л, герметичный; Состав lab5 условный учебный",13,2
+FitPail Storage Jar,FitPail,"Банка для хранения протеина, 2л; Состав lab5 условный учебный",13,2
+Nalgene Sustain Bottle,Nalgene,"Бутылка для воды, 1л, без BPA; Состав lab5 условный учебный",14,2
+Hydro Flask Water Bottle,Hydro Flask,"Изолированная бутылка, 620мл; Состав lab5 условный учебный",14,2
+BSN Measuring Spoon,BSN Spoon,"Мерная ложка для протеина, 70мл; Состав lab5 условный учебный",15,2
+Optimum Nutrition Scoop,ON Scoop,"Мерная ложка для протеина ON, 30г; Состав lab5 условный учебный",15,2
+Now Foods Vitamin C-1000,Now C-1000,"Витамин C 1000мг, 100 таблеток; Состав lab5 условный учебный; порция — 1 таблетка",16,4
+Solgar Vitamin C,Solgar C,"Витамин C с шиповником, 500мг; Состав lab5 условный учебный; порция — 1 таблетка",16,4
+Now Foods B-Complex,Now B-Complex,"Комплекс витаминов B, 100 капсул; Состав lab5 условный учебный; порция — 1 капсула",17,4
+Solgar Vitamin B12,Solgar B12,"Витамин B12 1000мкг, 100 таблеток; Состав lab5 условный учебный; порция — 1 капсула",17,4
+Now Foods Vitamin D-3,Now D-3,"Витамин D3 2000МЕ, 120 капсул; Состав lab5 условный учебный; порция — 1 капсула",18,4
+Solgar Vitamin D3,Solgar D3,"Витамин D3 1000МЕ, 250 капсул; Состав lab5 условный учебный; порция — 1 капсула",18,4
+Сывороточная основа,Whey raw,Условный учебный компонент lab5; не состав производителя,20,1
+Растительная белковая смесь,Plant raw,Условный учебный компонент lab5; не состав производителя,20,1
+Казеиновая основа,Casein raw,Условный учебный компонент lab5; не состав производителя,20,1
+Яичный белок сухой,Egg raw,Условный учебный компонент lab5; не состав производителя,20,1
+Смесь CLA,CLA raw,Условный учебный компонент lab5; не состав производителя,20,1
+Смесь BCAA,BCAA raw,Условный учебный компонент lab5; не состав производителя,20,1
+Электролитная смесь,Electrolytes,Условный учебный компонент lab5; не состав производителя,20,1
+Премикс витамина C,C premix,Условный учебный компонент lab5; не состав производителя,20,1
+Премикс витаминов B,B premix,Условный учебный компонент lab5; не состав производителя,20,1
+Премикс витамина D,D premix,Условный учебный компонент lab5; не состав производителя,20,1
+Вкусовая основа,Flavour raw,Условный учебный компонент lab5; не состав производителя,20,1
+Наполнитель,Filler,Условный учебный компонент lab5; не состав производителя,20,1
+Оболочка капсулы,Capsule shell,Условный учебный компонент lab5; не состав производителя,20,2
+Корпус аксессуара,Body,Условный учебный компонент lab5; не состав производителя,21,2
+Крышка,Lid,Условный учебный компонент lab5; не состав производителя,21,2
+Уплотнительное кольцо,Seal,Условный учебный компонент lab5; не состав производителя,21,2
+Сетка шейкера,Mesh,Условный учебный компонент lab5; не состав производителя,21,2
+Дополнительный отсек,Compartment,Условный учебный компонент lab5; не состав производителя,21,2
+Заготовка мерной ложки,Scoop blank,Условный учебный компонент lab5; не состав производителя,21,2
+Белковая промежуточная смесь,Protein blend,Условный учебный компонент lab5; не состав производителя,22,1
+Вкусовая промежуточная смесь,Flavour blend,Условный учебный компонент lab5; не состав производителя,22,1

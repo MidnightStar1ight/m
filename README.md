@@ -44,7 +44,12 @@ POSTGRES_PASSWORD=sport_dev
 POSTGRES_DB=sport_nutrition
 DATABASE_URL=postgres://sport:sport_dev@localhost:5432/sport_nutrition?sslmode=disable
 HTTP_ADDRESS=:8080
+QUALIFICATION_CATEGORY_ID=7
 ```
+
+`QUALIFICATION_CATEGORY_ID` — ID перечисления квалификаций для маршрутов. По умолчанию
+используется `7`, как в поставляемых фикстурах. Для другой БД укажите её ID;
+настройка применяется ко всем подключениям API и загрузчика.
 
 ### Через Docker Compose
 

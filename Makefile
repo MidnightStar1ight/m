@@ -2,6 +2,8 @@ APP_NAME := sport-nutrition
 
 .PHONY: db-up db-down compose-up compose-up-seeded compose-down migrate-create migrate-up migrate-down migrate-version seed seed-compose api build fmt
 
+all: up
+
 # При запуске up и up-b загружаются только данные фикстур,
 # а все предыдущие внесенные данные удаляются!!
 up:

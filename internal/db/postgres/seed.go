@@ -18,6 +18,7 @@ var fixtureTables = []string{
 	"ei", "product_categories", "product", "enum_categories", "enum_value",
 	"parameter_type", "class_parameter", "product__enum_value", "product_parameter_value",
 	"ho_categories", "shd_categories", "shd", "ho_class_role", "ho", "ho_role_assignment",
+	"operation_categories", "profession_categories", "grc_categories", "grc",
 }
 
 // Seed заменяет данные каталога и ХО/СХД фикстурами в одной транзакции.
@@ -37,6 +38,8 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 	}
 	known["product_specification"] = true
 	known["product_versions"] = true
+	known["tm"] = true
+	known["operation_input"] = true
 	paths := make(map[string]string, len(files))
 	for _, path := range files {
 		table := strings.TrimSuffix(filepath.Base(path), ".csv")
@@ -52,6 +55,7 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 	}
 	defer tx.Rollback(context.Background())
 	if _, err := tx.Exec(ctx, `TRUNCATE
+		operation_input, tm, grc, operation_categories, profession_categories, grc_categories,
 		ho_role_assignment, ho, ho_class_role, shd, shd_categories, ho_categories,
 		product_parameter_value, product__enum_value, product, class_parameter,
 		enum_value, parameter_type, enum_categories, product_categories, ei
@@ -75,13 +79,17 @@ func Seed(ctx context.Context, pool *pgxpool.Pool, dir string) error {
 			return fmt.Errorf("load fixture %s: %w", filepath.Base(path), err)
 		}
 	}
-	if paths["product_specification"] != "" || paths["product_versions"] != "" {
+	hasRoutes, err := prepareRouteFixtures(ctx, tx, paths["tm"], paths["operation_input"])
+	if err != nil {
+		return fmt.Errorf("load route fixtures: %w", err)
+	}
+	if paths["product_specification"] != "" || paths["product_versions"] != "" || hasRoutes {
 		if err := loadProductCompositions(ctx, tx, paths["product_specification"]); err != nil {
 			return fmt.Errorf("load product_specification.csv: %w", err)
 		}
 	}
 	if path := paths["product_versions"]; path != "" {
-		if err := loadProductVersions(ctx, tx, path); err != nil {
+		if err := loadProductVersions(ctx, tx, path, hasRoutes); err != nil {
 			return fmt.Errorf("load product_versions.csv: %w", err)
 		}
 	}

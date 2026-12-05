@@ -15,7 +15,7 @@ func main() {
 		slog.Error("load config", "err", err)
 		os.Exit(1)
 	}
-	pool, err := database.Open(context.Background(), cfg.DatabaseURL)
+	pool, err := database.Open(context.Background(), cfg.DatabaseURL, cfg.QualificationCategoryID)
 	if err != nil {
 		slog.Error("open database", "err", err)
 		os.Exit(1)

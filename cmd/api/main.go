@@ -28,7 +28,7 @@ func main() {
 	}
 
 	ctx := context.Background()
-	pool, err := database.Open(ctx, cfg.DatabaseURL)
+	pool, err := database.Open(ctx, cfg.DatabaseURL, cfg.QualificationCategoryID)
 	if err != nil {
 		logger.Error("open database", "err", err)
 		os.Exit(1)

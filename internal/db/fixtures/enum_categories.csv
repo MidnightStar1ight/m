@@ -5,3 +5,4 @@ name,short_name,ei_id,parent_id,sort_order,enum_type
 Вес упаковки,Вес,1,2,1,integer
 Количество капсул,Капсулы,2,,4,integer
 Логотипы брендов,Лого,,,5,image
+Квалификация,Квал,,,6,integer

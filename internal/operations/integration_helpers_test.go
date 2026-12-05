@@ -48,6 +48,7 @@ func integrationDB(t *testing.T) (context.Context, *pgxpool.Pool, http.Handler) 
 		t.Fatal(err)
 	}
 	cfg.ConnConfig.RuntimeParams["search_path"] = schema
+	cfg.ConnConfig.RuntimeParams["lab6.qualification_category_id"] = "7"
 	db, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		t.Fatal(err)

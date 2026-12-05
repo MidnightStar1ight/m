@@ -87,14 +87,15 @@ func TestLab5IntegrationConstraintsAndRoundTrip(t *testing.T) {
 	f.fails(t, "23514", "INSERT INTO product_specification(product_id,component_id,quantity,ei_id) VALUES ($1,$2,1,2)", f.material, draft)
 	f.fails(t, "23514", "INSERT INTO product(name,category_id,ei_id,base_product_id) VALUES ('Bad origin',2,2,$1)", draft)
 	count := f.id(t, "SELECT count(*) FROM product")
-	for _, suffix := range []string{"down", "up"} {
-		data, err := os.ReadFile("../../../migrations/007_lab5." + suffix + ".sql")
+	// Более поздняя миграция расширяет функции lab5: откат в обратном порядке.
+	for _, step := range []string{"008_lab6.down", "007_lab5.down", "007_lab5.up", "008_lab6.up"} {
+		data, err := os.ReadFile("../../../migrations/" + step + ".sql")
 		if err != nil {
 			t.Fatal(err)
 		}
 		f.exec(t, string(data))
 		if got := f.id(t, "SELECT count(*) FROM product"); got != count {
-			t.Fatalf("products lost after %s", suffix)
+			t.Fatalf("products lost after %s", step)
 		}
 	}
 	f.check(t, "SELECT count(*)=0 FROM product_specification")

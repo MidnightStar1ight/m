@@ -45,7 +45,7 @@ func TestSeedIntegrationRepeatable(t *testing.T) {
 		checks := []string{
 			`SELECT count(*) = 3 AND bool_and(parent_id IS NULL) FROM ho_categories`,
 			`SELECT array_agg(name ORDER BY category_id) = ARRAY['Закупка','Продажа','Списание']::varchar[] FROM ho_categories`,
-			`SELECT count(*) = 4 AND count(*) FILTER (WHERE parent_id IS NULL) = 2 FROM shd_categories`,
+			`SELECT count(*) = 5 AND count(*) FILTER (WHERE parent_id IS NULL) = 3 FROM shd_categories`,
 			`SELECT count(*) = 2 FROM shd_categories WHERE parent_id = 1 AND name IN ('Поставщики','Покупатели')`,
 			`SELECT array_agg(shd_id ORDER BY ho_id, role_id) IS NOT DISTINCT FROM ARRAY[2,1,1,3,NULL] FROM ho_role_assignment`,
 			`SELECT category_id = 3 AND shd_id IS NULL FROM ho_role_assignment WHERE ho_id = 3 AND role_id = 5`,
@@ -64,6 +64,7 @@ func TestSeedIntegrationRepeatable(t *testing.T) {
 			}
 		}
 		checkLab5Seed(t, ctx, pool)
+		checkLab6Seed(t, ctx, pool)
 		// A subsequent run must reset IDs, remove added records and restore NULL actors.
 		var id int
 		if err := pool.QueryRow(ctx, `INSERT INTO ho(category_id,name,operation_date)

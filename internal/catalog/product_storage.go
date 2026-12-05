@@ -29,7 +29,9 @@ func productStorageError(err error, deleting bool) error {
 		case "40001", "40P01":
 			return fmt.Errorf("%w: concurrent product change; retry the request", ErrConflict)
 		case "23514":
-			if strings.Contains(p.Message, "frozen") || strings.Contains(p.Message, "cannot be changed") {
+			if strings.Contains(p.Message, "frozen") || strings.Contains(p.Message, "cannot be changed") ||
+				p.Message == "route contains operations disconnected from its final result" ||
+				p.Message == "manufacturing operation needs input resources" {
 				return fmt.Errorf("%w: %s", ErrConflict, p.Message)
 			}
 		}

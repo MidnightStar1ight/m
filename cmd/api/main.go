@@ -15,6 +15,7 @@ import (
 	database "m/internal/db/postgres"
 	"m/internal/httpapi"
 	"m/internal/operations"
+	"m/internal/technology"
 )
 
 func main() {
@@ -41,6 +42,11 @@ func main() {
 	enums := catalog.NewEnumRepository(pool)
 	enumValues := catalog.NewEnumValueRepository(pool)
 	handler := httpapi.NewHandler(httpapi.Dependencies{
+		Routes:                 technology.NewRouteRepository(pool),
+		GRC:                    technology.NewGRCRepository(pool),
+		OperationCategories:    technology.NewOperationCategoryRepository(pool),
+		ProfessionCategories:   technology.NewProfessionCategoryRepository(pool),
+		GRCCategories:          technology.NewGRCCategoryRepository(pool),
 		Specifications:         catalog.NewSpecificationRepository(pool),
 		HO:                     operations.NewHORepository(pool),
 		SHD:                    operations.NewSHDRepository(pool),

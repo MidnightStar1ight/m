@@ -6,6 +6,11 @@ info:
 servers:
   - url: /
 tags:
+  - name: OperationCategories
+  - name: ProfessionCategories
+  - name: GRCCategories
+  - name: GRC
+  - name: Routes
   - name: Specifications
   - name: HOCategories
   - name: SHDCategories
@@ -22,6 +27,1092 @@ tags:
   - name: ClassParameters
   - name: ProductParameterValues
 paths:
+  /api/v1/operation-categories:
+    post:
+      tags:
+        - OperationCategories
+      summary: Create OperationCategories
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechCategoryInput'
+    get:
+      tags:
+        - OperationCategories
+      summary: List categories
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/operation-categories/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - OperationCategories
+      summary: Get OperationCategories
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - OperationCategories
+      summary: Replace writable fields
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechCategoryInput'
+    patch:
+      tags:
+        - OperationCategories
+      summary: Update supplied fields
+      description: Omitted fields are preserved. Empty patches and null required fields are rejected.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechCategoryPatch'
+    delete:
+      tags:
+        - OperationCategories
+      summary: Delete unused record
+      description: Referenced records return 409.
+      responses:
+        '204':
+          description: Deleted; empty body
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/operation-categories/tree:
+    get:
+      tags:
+        - OperationCategories
+      summary: Get category forest
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategoryNode'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/operation-categories/{id}/ancestors:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - OperationCategories
+      summary: Get ancestors
+      description: Excludes the requested node. Ordered by distance then ID. Cycles are rejected on write.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/operation-categories/{id}/descendants:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - OperationCategories
+      summary: Get descendants
+      description: Excludes the requested node. Ordered by distance then ID. Cycles are rejected on write.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/profession-categories:
+    post:
+      tags:
+        - ProfessionCategories
+      summary: Create ProfessionCategories
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechCategoryInput'
+    get:
+      tags:
+        - ProfessionCategories
+      summary: List categories
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/profession-categories/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - ProfessionCategories
+      summary: Get ProfessionCategories
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - ProfessionCategories
+      summary: Replace writable fields
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechCategoryInput'
+    patch:
+      tags:
+        - ProfessionCategories
+      summary: Update supplied fields
+      description: Omitted fields are preserved. Empty patches and null required fields are rejected.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechCategoryPatch'
+    delete:
+      tags:
+        - ProfessionCategories
+      summary: Delete unused record
+      description: Referenced records return 409.
+      responses:
+        '204':
+          description: Deleted; empty body
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/profession-categories/tree:
+    get:
+      tags:
+        - ProfessionCategories
+      summary: Get category forest
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategoryNode'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/profession-categories/{id}/ancestors:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - ProfessionCategories
+      summary: Get ancestors
+      description: Excludes the requested node. Ordered by distance then ID. Cycles are rejected on write.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/profession-categories/{id}/descendants:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - ProfessionCategories
+      summary: Get descendants
+      description: Excludes the requested node. Ordered by distance then ID. Cycles are rejected on write.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/grc-categories:
+    post:
+      tags:
+        - GRCCategories
+      summary: Create GRCCategories
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechCategoryInput'
+    get:
+      tags:
+        - GRCCategories
+      summary: List categories
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/grc-categories/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - GRCCategories
+      summary: Get GRCCategories
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - GRCCategories
+      summary: Replace writable fields
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechCategoryInput'
+    patch:
+      tags:
+        - GRCCategories
+      summary: Update supplied fields
+      description: Omitted fields are preserved. Empty patches and null required fields are rejected.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TechCategoryPatch'
+    delete:
+      tags:
+        - GRCCategories
+      summary: Delete unused record
+      description: Referenced records return 409.
+      responses:
+        '204':
+          description: Deleted; empty body
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/grc-categories/tree:
+    get:
+      tags:
+        - GRCCategories
+      summary: Get category forest
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategoryNode'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/grc-categories/{id}/ancestors:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - GRCCategories
+      summary: Get ancestors
+      description: Excludes the requested node. Ordered by distance then ID. Cycles are rejected on write.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/grc-categories/{id}/descendants:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - GRCCategories
+      summary: Get descendants
+      description: Excludes the requested node. Ordered by distance then ID. Cycles are rejected on write.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TechCategory'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/grc:
+    post:
+      tags:
+        - GRC
+      summary: Create GRC
+      responses:
+        '201':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GRC'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GRCInput'
+    get:
+      tags:
+        - GRC
+      summary: List work centers
+      description: >-
+        Filters are combined with AND; categories match exactly. Unknown/repeated parameters and filters fixed by the path
+        are rejected.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GRCPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: category_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+        - name: shd_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+  /api/v1/grc/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - GRC
+      summary: Get GRC
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GRC'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - GRC
+      summary: Replace writable fields
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GRC'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GRCInput'
+    patch:
+      tags:
+        - GRC
+      summary: Update supplied fields
+      description: Omitted fields are preserved. Empty patches and null required fields are rejected.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GRC'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GRCPatch'
+    delete:
+      tags:
+        - GRC
+      summary: Delete unused record
+      description: Referenced records return 409.
+      responses:
+        '204':
+          description: Deleted; empty body
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/grc-categories/{id}/grc:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - GRC
+      summary: List work centers
+      description: >-
+        Filters are combined with AND; categories match exactly. Unknown/repeated parameters and filters fixed by the path
+        are rejected.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GRCPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: shd_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+  /api/v1/shd/{id}/grc:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - GRC
+      summary: List work centers
+      description: >-
+        Filters are combined with AND; categories match exactly. Unknown/repeated parameters and filters fixed by the path
+        are rejected.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GRCPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 20
+        - name: category_id
+          in: query
+          schema:
+            type: integer
+            format: int32
+            minimum: 1
+  /api/v1/products/{id}/route:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - Routes
+      summary: Read direct route
+      description: >-
+        Direct positions with inputs, ordered by num. Empty or incomplete drafts are readable. Missing product returns
+        404.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+    put:
+      tags:
+        - Routes
+      summary: Replace draft route atomically
+      description: >-
+        Deletes old inputs and positions, inserts new positions, then resolves inputs by product ID and operation number.
+        tm_id values may change. Empty operations clears the draft. Any error rolls back all changes. Frozen products
+        return 409. Incomplete drafts can be saved but cannot be calculated or frozen.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RouteInput'
+  /api/v1/products/{id}/route/expanded:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - Routes
+      summary: Expand route recursively (FIND_TM)
+      description: >-
+        Includes final root (maximum num), depth, path and normalized quantity. Repeated occurrences on different paths
+        are retained. Missing or incomplete route returns 409.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteExpandedList'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/products/{id}/route/requirements:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - Routes
+      summary: Calculate material requirements (SUM_MR)
+      description: >-
+        Purchased leaves grouped by product version and unit. Uses route inputs, not the lab5 BOM. quantity uses the root
+        product unit. Missing/incomplete route returns 409.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteMaterials'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      parameters:
+        - name: quantity
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^(0|[1-9][0-9]{0,13})(\.[0-9]{1,6})?$
+            example: '100'
+          description: >-
+            Positive output quantity; maximum 14 integer and 6 fractional digits. Zero, exponent notation, unknown and
+            repeated parameters are rejected.
+  /api/v1/products/{id}/route/labor:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - Routes
+      summary: Calculate labor requirements (TR_TO)
+      description: >-
+        Demand is summed per operation before charging setup_time once plus run_time times demand. One request is one
+        batch. Results are person-minutes grouped by profession and qualification. Purchase routes yield an empty array.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteLabor'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      parameters:
+        - name: quantity
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^(0|[1-9][0-9]{0,13})(\.[0-9]{1,6})?$
+            example: '100'
+          description: >-
+            Positive output quantity; maximum 14 integer and 6 fractional digits. Zero, exponent notation, unknown and
+            repeated parameters are rejected.
+  /api/v1/tm/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - Routes
+      summary: Get operation and direct inputs
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteOperation'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+  /api/v1/tm/{id}/requirements:
+    parameters:
+      - $ref: '#/components/parameters/ID'
+    get:
+      tags:
+        - Routes
+      summary: Calculate requirements of an operation (MR_Q)
+      description: >-
+        quantity is the selected operation output amount. Purchased root returns itself. The owning product route must be
+        complete.
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RouteMaterials'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '500':
+          $ref: '#/components/responses/InternalServerError'
+      parameters:
+        - name: quantity
+          in: query
+          required: true
+          schema:
+            type: string
+            pattern: ^(0|[1-9][0-9]{0,13})(\.[0-9]{1,6})?$
+            example: '100'
+          description: >-
+            Positive output quantity; maximum 14 integer and 6 fractional digits. Zero, exponent notation, unknown and
+            repeated parameters are rejected.
   "/api/v1/ho-categories":
     "get":
       "tags":
@@ -3168,6 +4259,527 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorResponse' }
   schemas:
+    TechCategoryInput:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        short_name:
+          type: string
+          nullable: true
+          maxLength: 20
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+      required:
+        - name
+      additionalProperties: false
+    TechCategoryPatch:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        short_name:
+          type: string
+          nullable: true
+          maxLength: 20
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+      additionalProperties: false
+      minProperties: 1
+    TechCategory:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        short_name:
+          type: string
+          nullable: true
+          maxLength: 20
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+      required:
+        - id
+        - name
+        - short_name
+        - parent_id
+      additionalProperties: false
+    TechCategoryNode:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        short_name:
+          type: string
+          nullable: true
+          maxLength: 20
+        parent_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/TechCategoryNode'
+        depth:
+          type: integer
+          minimum: 1
+      required:
+        - id
+        - name
+        - short_name
+        - parent_id
+        - children
+        - depth
+      additionalProperties: false
+    GRCInput:
+      type: object
+      properties:
+        category_id:
+          type: integer
+          format: int32
+          minimum: 1
+        shd_id:
+          type: integer
+          format: int32
+          minimum: 1
+      required:
+        - category_id
+        - shd_id
+      additionalProperties: false
+    GRCPatch:
+      type: object
+      properties:
+        category_id:
+          type: integer
+          format: int32
+          minimum: 1
+        shd_id:
+          type: integer
+          format: int32
+          minimum: 1
+      additionalProperties: false
+      minProperties: 1
+    GRC:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int32
+          minimum: 1
+        category_id:
+          type: integer
+          format: int32
+          minimum: 1
+        shd_id:
+          type: integer
+          format: int32
+          minimum: 1
+      required:
+        - id
+        - category_id
+        - shd_id
+      additionalProperties: false
+    GRCPage:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/GRC'
+        pagination:
+          type: object
+          properties:
+            page:
+              type: integer
+              minimum: 1
+            limit:
+              type: integer
+              minimum: 1
+              maximum: 100
+            total:
+              type: integer
+              minimum: 0
+          required:
+            - page
+            - limit
+            - total
+          additionalProperties: false
+      required:
+        - data
+        - pagination
+      additionalProperties: false
+    RouteInputResource:
+      type: object
+      properties:
+        input_product_id:
+          type: integer
+          format: int32
+          minimum: 1
+        input_num:
+          type: integer
+          format: int32
+          minimum: 1
+        quantity:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+          exclusiveMinimum: true
+        for_quantity:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+          exclusiveMinimum: true
+      required:
+        - input_product_id
+        - input_num
+        - quantity
+        - for_quantity
+      additionalProperties: false
+    RoutePosition:
+      type: object
+      properties:
+        num:
+          type: integer
+          format: int32
+          minimum: 1
+        operation_category_id:
+          type: integer
+          format: int32
+          minimum: 1
+        profession_category_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        grc_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        qualification_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        is_purchase:
+          type: boolean
+          default: false
+        setup_time:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+        run_time:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+        inputs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteInputResource'
+          description: Distinct pairs of input_product_id and input_num. May be empty for an incomplete manufacturing draft.
+      required:
+        - num
+        - operation_category_id
+        - setup_time
+        - run_time
+      additionalProperties: false
+      description: >-
+        Purchase: no inputs/GRC/profession/qualification and zero times. Manufacturing: positive
+        GRC/profession/qualification IDs are required. Times are person-minutes per batch (setup) and per output unit (run).
+    RouteInput:
+      type: object
+      properties:
+        operations:
+          type: array
+          items:
+            $ref: '#/components/schemas/RoutePosition'
+          maxItems: 1000
+          description: At most 10000 input edges in total. Empty array clears the draft route.
+      required:
+        - operations
+      additionalProperties: false
+    RouteOperation:
+      type: object
+      properties:
+        tm_id:
+          type: integer
+          format: int32
+          minimum: 1
+        product_id:
+          type: integer
+          format: int32
+          minimum: 1
+        num:
+          type: integer
+          format: int32
+          minimum: 1
+        operation_category_id:
+          type: integer
+          format: int32
+          minimum: 1
+        profession_category_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        grc_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        qualification_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        is_purchase:
+          type: boolean
+          default: false
+        setup_time:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+        run_time:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+        inputs:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteInputResource'
+          description: Distinct pairs of input_product_id and input_num. May be empty for an incomplete manufacturing draft.
+      required:
+        - tm_id
+        - product_id
+        - num
+        - operation_category_id
+        - profession_category_id
+        - grc_id
+        - qualification_id
+        - is_purchase
+        - setup_time
+        - run_time
+        - inputs
+      additionalProperties: false
+    RouteList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteOperation'
+      required:
+        - data
+      additionalProperties: false
+    RouteExpanded:
+      type: object
+      properties:
+        tm_id:
+          type: integer
+          format: int32
+          minimum: 1
+        product_id:
+          type: integer
+          format: int32
+          minimum: 1
+        num:
+          type: integer
+          format: int32
+          minimum: 1
+        operation_category_id:
+          type: integer
+          format: int32
+          minimum: 1
+        profession_category_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        grc_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        qualification_id:
+          type: integer
+          format: int32
+          minimum: 1
+          nullable: true
+        is_purchase:
+          type: boolean
+          default: false
+        setup_time:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+        run_time:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+        depth:
+          type: integer
+          minimum: 0
+        tm_path:
+          type: array
+          items:
+            type: integer
+            format: int32
+            minimum: 1
+        normalized_quantity:
+          type: number
+      required:
+        - tm_id
+        - product_id
+        - num
+        - operation_category_id
+        - profession_category_id
+        - grc_id
+        - qualification_id
+        - is_purchase
+        - setup_time
+        - run_time
+        - depth
+        - tm_path
+        - normalized_quantity
+      additionalProperties: false
+    RouteExpandedList:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteExpanded'
+      required:
+        - data
+      additionalProperties: false
+    RouteMaterial:
+      type: object
+      properties:
+        product_id:
+          type: integer
+          format: int32
+          minimum: 1
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+        total_quantity:
+          type: number
+      required:
+        - product_id
+        - ei_id
+        - total_quantity
+      additionalProperties: false
+    RouteMaterials:
+      type: object
+      properties:
+        product_id:
+          type: integer
+          format: int32
+          minimum: 1
+        tm_id:
+          type: integer
+          format: int32
+          minimum: 1
+        quantity:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+          exclusiveMinimum: true
+        ei_id:
+          type: integer
+          format: int32
+          minimum: 1
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteMaterial'
+      required:
+        - product_id
+        - quantity
+        - ei_id
+        - data
+      additionalProperties: false
+    RouteLaborItem:
+      type: object
+      properties:
+        profession_category_id:
+          type: integer
+          format: int32
+          minimum: 1
+        qualification_id:
+          type: integer
+          format: int32
+          minimum: 1
+        total_time:
+          type: number
+      required:
+        - profession_category_id
+        - qualification_id
+        - total_time
+      additionalProperties: false
+    RouteLabor:
+      type: object
+      properties:
+        product_id:
+          type: integer
+          format: int32
+          minimum: 1
+        quantity:
+          type: number
+          minimum: 0
+          maximum: 100000000000000
+          description: Decimal notation, at most 14 integer and 6 fractional digits. Exponents are not accepted.
+          exclusiveMinimum: true
+        time_unit:
+          type: string
+          enum:
+            - person_minute
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RouteLaborItem'
+      required:
+        - product_id
+        - quantity
+        - time_unit
+        - data
+      additionalProperties: false
     "DecimalQuantity":
       {
         "description": "Positive NUMERIC(20,6) input in decimal notation without exponent. JSON numbers or decimal strings are accepted; strings preserve exact decimal input in clients. Zero, NaN and Infinity are rejected.",

@@ -2,11 +2,16 @@ package httpapi
 
 import (
 	"m/internal/httpapi/classparameters"
+	"m/internal/httpapi/grc"
+	"m/internal/httpapi/grccategories"
 	"m/internal/httpapi/ho"
 	"m/internal/httpapi/hocategories"
 	"m/internal/httpapi/hoclassroles"
+	"m/internal/httpapi/operationcategories"
 	"m/internal/httpapi/paramtypes"
 	"m/internal/httpapi/productparametervalues"
+	"m/internal/httpapi/professioncategories"
+	techroutes "m/internal/httpapi/routes"
 	"m/internal/httpapi/shd"
 	"m/internal/httpapi/shdcategories"
 	"m/internal/httpapi/specifications"
@@ -35,6 +40,11 @@ func routes(deps Dependencies) http.Handler {
 	healthHandler := health.NewHandler(deps.Health)
 	diagnosticsHandler := diagnostics.NewHandler(deps.Diagnostics)
 	mux := http.NewServeMux()
+	techroutes.NewHandler(deps.Routes).Register(mux)
+	grc.NewHandler(deps.GRC).Register(mux)
+	operationcategories.NewHandler(deps.OperationCategories).Register(mux)
+	professioncategories.NewHandler(deps.ProfessionCategories).Register(mux)
+	grccategories.NewHandler(deps.GRCCategories).Register(mux)
 	specifications.NewHandler(deps.Specifications).Register(mux)
 	ho.NewHandler(deps.HO).Register(mux)
 	shd.NewHandler(deps.SHD).Register(mux)
